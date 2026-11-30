@@ -712,7 +712,7 @@ function candForm(t, id){
       <div class="field"><label>예상 가격</label><input type="text" name="price" value="${esc(c ? c.price : '')}" placeholder="예: 4인 약 200,000원"></div>
     </div>
     <div class="field"><label>특징 · 장단점 메모</label><textarea name="note" placeholder="웨이팅, 위치, 결제, 인원 조건, 대안 등">${esc(c ? c.note : '')}</textarea></div>
-    <div class="field"><label>주소</label><input type="text" name="address" value="${esc(c ? c.address : '')}" placeholder="예: 충북 단양군 단양읍 상진2길 41"></div>
+    <div class="field"><label>주소</label><input type="text" name="address" value="${esc(c ? c.address : '')}" placeholder="예: ○○시 ○○로 12"></div>
     <div class="field"><label>지도 링크</label><input type="text" name="mapUrl" value="${esc(c ? c.mapUrl : '')}" placeholder="https://naver.me/...">
       <div class="hint">링크를 넣으면 카드에 📍 지도 버튼이 생겨요.</div></div>
     <button class="btn" type="submit">저장</button>
@@ -1255,7 +1255,7 @@ function placeForm(id){
     </div>
     <div class="field"><label>세부 권역</label><input type="text" name="area" value="${esc(p ? p.area : '')}" placeholder="예: 시내 중심"></div>
     <div class="field"><label>이동·위치 메모</label><input type="text" name="access" value="${esc(p ? p.access : '')}" placeholder="예: ○○몰 1층 · 지하철 도보 5분"></div>
-    <div class="field"><label>주소</label><input type="text" name="address" value="${esc(p ? p.address : '')}" placeholder="예: 충북 단양군 가곡면 두산길 196-86"></div>
+    <div class="field"><label>주소</label><input type="text" name="address" value="${esc(p ? p.address : '')}" placeholder="예: ○○시 ○○로 12"></div>
     <div class="field"><label>지도 링크</label><input type="text" name="mapUrl" value="${esc(p ? p.mapUrl : '')}" placeholder="https://naver.me/...">
       <div class="hint">링크를 넣으면 카드에 📍 지도 버튼이 생겨요.</div></div>
     <div class="field"><label>별점 · 재방문</label>
