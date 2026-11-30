@@ -110,30 +110,34 @@
   /* ---------- timeline ---------- */
   .tl{position:relative;padding-left:20px}
   .tl:before{content:"";position:absolute;left:6px;top:8px;bottom:10px;width:2px;background:var(--line)}
-  .tlitem{position:relative;padding:0 0 16px}
+  .tlitem{position:relative;padding:0 0 12px}
   .tlitem:before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;
                  background:#fff;border:2.5px solid #c9ccd6}
   .tlitem.done:before{border-color:#1f9d6b}
   .tlitem.changed:before{border-color:#e8890c}
   .tlitem.skipped:before{border-color:#c9ccd6;background:#eceef3}
-  .tlhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-  .tlhead .time{font-size:12.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:42px}
-  .tlhead .tt{font-size:14.5px;font-weight:800;letter-spacing:-.2px;flex:1;min-width:120px}
-  .tlbody{margin:5px 0 0 50px;font-size:13px;color:#454b57}
-  .tlbody .lab{font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:.04em;margin-right:4px}
-  .tlbody .plan{color:#6b7280}
-  .tlbody .act{color:#111}
-  .tlops{display:flex;gap:6px;margin-left:50px;margin-top:6px}
+  .tlrow{display:flex;align-items:center;gap:7px;min-height:22px;cursor:pointer}
+  .tlrow .time{font-size:12px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;width:38px;flex:none}
+  .tlrow .tt{font-size:14px;font-weight:800;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tlrow .chev{flex:none;font-size:9px;color:#aab1bd;padding:2px 3px;transition:transform .15s}
+  .tlrow .areabadge{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tlitem.exp .tlrow .chev{transform:rotate(180deg)}
+  .tlx{display:none;margin:6px 0 0 45px}
+  .tlitem.exp .tlx{display:block}
+  .tlx .ln{font-size:12.5px;color:#454b57;line-height:1.5;margin-top:3px}
+  .tlx .lab{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:.04em;margin-right:4px}
+  .tlx .ln.plan{color:#6b7280}
+  .tlops{display:flex;gap:6px;margin-top:8px}
+  .tlsm{font-size:11.5px;font-weight:800;color:#6b7280;white-space:nowrap}
+  .tlsm b{color:#111;font-variant-numeric:tabular-nums}
+  .maplink{text-decoration:none;background:#eaf5ff;border-color:transparent;color:#0b64a8}
   .mini{border:1px solid var(--line);background:#fff;border-radius:9px;padding:3px 8px;font-size:11.5px;color:#4b5563;font-weight:700}
   .mini.pb{background:#f3f0ff;border-color:#ddd4ff;color:#5b3fd1}
   .areabadge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e7f6f3;border-radius:6px;padding:2px 6px}
-  .planb{margin:7px 0 0 50px;background:#f7f4ff;border:1px solid #e2daff;border-radius:11px;padding:8px 10px;font-size:12.5px;color:#4a3596;line-height:1.5}
+  .planb{margin:7px 0 0;background:#f7f4ff;border:1px solid #e2daff;border-radius:11px;padding:8px 10px;font-size:12.5px;color:#4a3596;line-height:1.5}
   .planb b{font-size:10.5px;letter-spacing:.03em;display:block;margin-bottom:2px;color:#6b4fd8}
   .planb .bapply{display:block;width:fit-content;margin-top:6px;border:0;background:#6b4fd8;color:#fff;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800}
-  .transitbar{margin:0 0 10px 4px;padding:6px 9px;background:#f6f7fa;border:1px dashed #dfe3ea;border-radius:8px;font-size:11px;color:#5b6270;font-weight:700;line-height:1.4}
-  .transitbar .l1{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
-  .transitbar .md{font-size:12px;line-height:1}
-  .transitbar .t2{margin-top:2px;font-weight:600;color:#7b8291}
+  .transitbar{display:flex;align-items:center;gap:4px;margin:0 0 8px 45px;padding:3px 8px;background:#f6f7fa;border:1px dashed #dfe3ea;border-radius:7px;font-size:11px;color:#5b6270;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden}
   .transitbar .jump{color:#b42318;font-weight:800}
   .candcard{padding:13px 14px;margin-bottom:9px}
   .candcard h4{margin:0;font-size:14.5px;font-weight:800;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
@@ -275,7 +279,7 @@ const num = (n, d = 0) => (Number(n) || 0).toLocaleString('ko-KR', {minimumFract
 const todayStr = () => new Date().toLocaleDateString('sv-SE');
 const dOnly = (s) => String(s || '').replace(/-/g, '.');
 const wd = (s) => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? '' : '일월화수목금토'[d.getDay()]; };
-const nights = (a, b) => { const x = new Date(a), y = new Date(b); return Math.max(0, Math.round((y - x) / 86400000)); };
+const nights = (a, b) => { const x = new Date(a), y = new Date(b); const d = (y - x) / 86400000; return Math.max(0, Math.round(isFinite(d) ? d : 0)); };
 const CATS = [
   {k:'meal', e:'🍽️', n:'식사'}, {k:'snack', e:'🍡', n:'간식'}, {k:'taxi', e:'🚕', n:'교통'},
   {k:'ticket', e:'🎫', n:'입장·티켓'}, {k:'stay', e:'🏨', n:'숙박'}, {k:'flight', e:'✈️', n:'항공'},
@@ -316,6 +320,7 @@ function normalize(raw){
       id:c.id || uid('cd'), name:c.name || '',
       category:(c.category in CAND_CATS) ? c.category : 'restaurant',
       slot:c.slot || '', price:c.price || '', note:c.note || '',
+      address:c.address || '', mapUrl:c.mapUrl || '',
       status:(c.status in CAND_STATUS) ? c.status : 'considering'
     }));
     t.expenses = arr(t.expenses).map(e => {
@@ -339,7 +344,7 @@ function normalize(raw){
     revisit:p.revisit === 'up' || p.revisit === 'down' ? p.revisit : null,
     summary:p.summary || '', tip:p.tip || '', price:p.price || '', address:p.address || '',
     tripId:p.tripId || '', visitedDate:p.visitedDate || '',
-    area:p.area || '', access:p.access || ''
+    area:p.area || '', access:p.access || '', mapUrl:p.mapUrl || ''
   }));
   d.cities = arr(d.cities).filter(Boolean);
   return d;
@@ -351,7 +356,7 @@ let DB = (() => {
 function save(){ DB.updatedAt = new Date().toISOString(); try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch(e){ toast('저장 공간이 부족해요'); } }
 
 /* ---------------- app state ---------------- */
-const S = { tab:'trips', tripId:null, sub:'prep', day:'all', city:'전체', placeArea:'전체', placeFilter:'all', expFilter:'all' };
+const S = { tab:'trips', tripId:null, sub:'timeline', day:'all', city:'전체', placeArea:'전체', placeFilter:'all', expFilter:'all' };
 
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -433,6 +438,12 @@ function allCities(){
   return [...s];
 }
 function tripLabel(id){ const t = trip(id); return t ? t.title : ''; }
+function dateRange(t, short){
+  if (!t.startDate && !t.endDate) return '날짜 미정';
+  const a = t.startDate || t.endDate, b = t.endDate || t.startDate;
+  const r = short ? `${dOnly(a)} – ${dOnly(b)}` : `${dOnly(a)}(${wd(a)}) – ${dOnly(b)}(${wd(b)})`;
+  return `${r} · ${nights(a, b)}박`;
+}
 
 /* ---------------- header / tabs ---------------- */
 function renderHeader(){
@@ -443,7 +454,7 @@ function renderHeader(){
     h.innerHTML = `<button class="iconbtn backbtn" data-act="back">‹ 여행</button>
       <h1 style="font-size:19px">${esc(t.title)}</h1>
       <button class="iconbtn" data-act="edit-trip" data-id="${t.id}" title="여행 수정">✏️</button>`;
-    sub.textContent = `${dOnly(t.startDate)} – ${dOnly(t.endDate)} · ${t.companions.length}명`;
+    sub.textContent = `${dateRange(t, true)}${t.companions.length ? ' · ' + t.companions.length + '명' : ''}`;
     return;
   }
   if (S.tab === 'trips') {
@@ -482,7 +493,7 @@ function renderTrips(){
         <div class="em">${esc(t.emoji || '✈️')}</div>
         <div class="grow">
           <h2>${esc(t.title)}</h2>
-          <div class="meta">${esc(t.city || '')} · ${dOnly(t.startDate)} – ${dOnly(t.endDate)} (${nights(t.startDate, t.endDate)}박)</div>
+          <div class="meta">${esc(t.city || '')} · ${dateRange(t, true)}</div>
           <div class="chips" style="margin-top:8px">${t.companions.slice(0, 4).map(c => `<span class="chip sm soft">${esc(c.name)}</span>`).join('')}${t.companions.length > 4 ? `<span class="chip sm soft">+${t.companions.length - 4}</span>` : ''}${!t.companions.length ? `<span class="chip sm soft">일행 추가</span>` : ''}</div>
         </div>
       </div>
@@ -513,20 +524,18 @@ function renderTripDetail(){
         <div class="em" style="width:44px;height:44px;font-size:22px">${esc(t.emoji || '✈️')}</div>
         <div class="grow">
           <div style="font-weight:800;font-size:15px">${esc(t.city || '')} ${t.country ? '· ' + esc(t.country) : ''}</div>
-          <div class="tiny muted" style="margin-top:2px">${dOnly(t.startDate)}(${wd(t.startDate)}) – ${dOnly(t.endDate)}(${wd(t.endDate)}) · ${nights(t.startDate, t.endDate)}박</div>
+          <div class="tiny muted" style="margin-top:2px">${dateRange(t)}</div>
         </div>
         <div class="pill">${won(expTotal(t))}</div>
       </div>
       <div class="hr"></div>
-      <div class="row" style="justify-content:space-between;margin-bottom:6px">
-        <span class="tiny" style="font-weight:800;color:#6b7280">함께 간 일행 ${c.length}명</span>
-        <button class="linkbtn" data-act="add-companion">+ 일행 추가</button>
-      </div>
       <div class="chips">
-        ${c.map(p => `<span class="chip sm" data-act="edit-companion" data-id="${p.id}">${esc(p.name)}${p.role && p.role !== '동행' ? ` <span style="opacity:.55;font-weight:700">· ${esc(p.role)}</span>` : ''}</span>`).join('') || '<span class="tiny muted">일행을 추가하면 지출 결제자·분담 대상에 자동으로 나와요.</span>'}
+        ${c.map(p => `<span class="chip sm" data-act="edit-companion" data-id="${p.id}">${esc(p.name)}${p.role && p.role !== '동행' ? ` <span style="opacity:.55;font-weight:700">· ${esc(p.role)}</span>` : ''}</span>`).join('')}
+        <button class="chip sm" data-act="add-companion">+ 일행</button>
       </div>
+      ${c.length ? '' : '<div class="tiny muted" style="margin-top:6px">일행을 추가하면 지출 결제자·분담 대상에 자동으로 나와요.</div>'}
       <div class="seg" style="margin-top:14px">
-        ${[['prep','준비'],['timeline','타임라인'],['cand','후보 비교'],['money','지출·정산']].map(([k, n]) =>
+        ${[['timeline','타임라인'],['prep','준비'],['cand','후보 비교'],['money','지출·정산']].map(([k, n]) =>
           `<button class="${S.sub === k ? 'on' : ''}" data-act="sub" data-sub="${k}">${n}</button>`).join('')}
       </div>
     </div>`;
@@ -601,20 +610,16 @@ function renderTimeline(t){
   list.forEach(x => { const d = Number(x.day) || 1; (byDay[d] = byDay[d] || []).push(x); });
   const areas = [...new Set(list.map(x => x.area).filter(Boolean))];
   return `
-  <div class="card" style="padding:14px">
-    <div class="row" style="justify-content:space-between"><b style="font-size:14px">계획 대비 실행 요약</b>
-      <span class="pill" style="background:#ebf0ff;color:#3b4bcc">실행률 ${ps.rate}%</span></div>
-    <div class="sumgrid" style="grid-template-columns:repeat(4,1fr)">
-      <div class="sumcell"><span>전체</span><b>${ps.total}</b></div>
-      <div class="sumcell"><span>완료</span><b style="color:#12805c">${ps.c.done}</b></div>
-      <div class="sumcell"><span>변경</span><b style="color:#b25c00">${ps.c.changed}</b></div>
-      <div class="sumcell"><span>미실행</span><b style="color:#6b7280">${ps.c.skipped}</b></div>
+  <div class="card" style="padding:11px 14px">
+    <div class="row" style="gap:11px;flex-wrap:wrap">
+      <span class="tlsm">전체 <b>${ps.total}</b></span>
+      <span class="tlsm">완료 <b style="color:#12805c">${ps.c.done}</b></span>
+      <span class="tlsm">변경 <b style="color:#b25c00">${ps.c.changed}</b></span>
+      <span class="tlsm">미실행 <b style="color:#6b7280">${ps.c.skipped}</b></span>
+      <span class="pill" style="margin-left:auto;background:#ebf0ff;color:#3b4bcc">실행 ${ps.rate}%</span>
     </div>
-    <div class="tiny muted" style="margin-top:8px">계획 ${ps.total}건 중 완료 ${ps.c.done}건 · 현장 변경 ${ps.c.changed}건${ps.c.planned ? ` · 예정 ${ps.c.planned}건` : ''}${ps.c.skipped ? ` · 미실행 ${ps.c.skipped}건` : ''}</div>
-    ${areas.length ? `<div class="hr"></div><div class="tiny muted" style="margin-bottom:5px;font-weight:800">다녀온 권역</div>
-      <div class="chips">${areas.map(a => `<span class="areabadge">📍 ${esc(a)}</span>`).join('')}</div>` : ''}
   </div>
-  <div class="chips" style="margin:14px 0 4px">
+  <div class="chips" style="margin:12px 0 4px">
     <button class="chip ${S.day === 'all' ? 'on' : ''}" data-act="day" data-day="all">전체</button>
     ${days.map(d => `<button class="chip ${String(S.day) === String(d) ? 'on' : ''}" data-act="day" data-day="${d}">Day ${d}</button>`).join('')}
     <button class="chip" data-act="add-tl">+ 일정</button>
@@ -622,34 +627,32 @@ function renderTimeline(t){
   ${list.length ? Object.keys(byDay).sort((a,b)=>a-b).map(d => {
     const first = byDay[d][0];
     const items = byDay[d];
-    return `<div class="sec-title"><h3>Day ${d}${first.date ? ` · ${dOnly(first.date)}(${wd(first.date)})` : ''}</h3></div>
-      <div class="card" style="padding:16px 16px 4px"><div class="tl">
+    return `<div class="sec-title"><h3>Day ${d}${first.date ? ` · ${dOnly(first.date)}(${wd(first.date)})` : ''}</h3><span class="n">${items.length}개</span></div>
+      <div class="card" style="padding:14px 14px 2px"><div class="tl">
       ${items.map((x, i) => {
         const prev = items[i - 1];
         const jump = prev && prev.area && x.area && prev.area !== x.area;
-        const hasTransit = x.mode || x.duration || x.transitNote;
-        return `${prev && hasTransit ? `<div class="transitbar">
-            <div class="l1"><span class="md">${modeIcon(x.mode)}</span>
-            <span>${esc(modeLabel(x.mode) || '이동')}${x.duration ? ' · ' + esc(x.duration) : ''}</span>
-            ${jump ? `<span class="jump">권역 이동 ${esc(prev.area)} → ${esc(x.area)}</span>` : ''}</div>
-            ${x.transitNote ? `<div class="t2">${esc(x.transitNote)}</div>` : ''}
-          </div>` : ''}
-        <div class="tlitem ${x.status}">
-          <div class="tlhead">
-            <span class="time">${esc(x.time || '--:--')}</span>
+        const hasTransit = x.mode || x.duration;
+        const detail = x.plannedText || x.actualText || x.note || x.planB || x.transitNote;
+        return `${prev && hasTransit ? `<div class="transitbar"><span>↓</span><span>${modeIcon(x.mode)}${x.duration ? ' ' + esc(x.duration) : (x.mode ? ' ' + esc(modeLabel(x.mode)) : '')}</span>${jump ? `<span class="jump">· 권역 이동</span>` : ''}</div>` : ''}
+        <div class="tlitem ${x.status}" data-act="tl-open" data-id="${x.id}">
+          <div class="tlrow">
+            <span class="time">${esc(x.time || '—')}</span>
             <span class="tt">${esc(x.title)}</span>
             <span class="badge ${x.status}">${STATUS[x.status] || '계획'}</span>
+            ${x.area ? `<span class="areabadge">${esc(x.area)}</span>` : ''}
+            ${detail ? `<span class="chev">▾</span>` : ''}
           </div>
-          <div class="tlbody">
-            ${x.area ? `<div style="margin-bottom:3px"><span class="areabadge">📍 ${esc(x.area)}</span></div>` : ''}
-            ${x.plannedText ? `<div class="plan"><span class="lab">계획</span>${esc(x.plannedText)}</div>` : ''}
-            ${x.actualText ? `<div class="act"><span class="lab">${x.status === 'planned' ? '메모' : '실제'}</span>${esc(x.actualText)}</div>` : ''}
-            ${x.note ? `<div class="tiny muted" style="margin-top:3px">${esc(x.note)}</div>` : ''}
-          </div>
-          ${x.planB ? `<div class="planb"><b>PLAN B</b>${esc(x.planB)}
-            ${x.status !== 'skipped' ? `<button class="bapply" data-act="planb" data-id="${x.id}">플랜 B로 전환</button>` : ''}</div>` : ''}
-          <div class="tlops"><button class="mini" data-act="edit-tl" data-id="${x.id}">수정</button>
-            <button class="mini" data-act="del-tl" data-id="${x.id}">삭제</button></div>
+          ${detail ? `<div class="tlx">
+            ${x.plannedText ? `<div class="ln plan"><span class="lab">계획</span>${esc(x.plannedText)}</div>` : ''}
+            ${x.actualText ? `<div class="ln"><span class="lab">${x.status === 'planned' ? '메모' : '실제'}</span>${esc(x.actualText)}</div>` : ''}
+            ${x.note ? `<div class="ln"><span class="lab">메모</span>${esc(x.note)}</div>` : ''}
+            ${x.transitNote ? `<div class="ln"><span class="lab">이동</span>${esc(x.transitNote)}</div>` : ''}
+            ${x.planB ? `<div class="planb"><b>PLAN B</b>${esc(x.planB)}
+              ${x.status !== 'skipped' ? `<button class="bapply" data-act="planb" data-id="${x.id}">플랜 B로 전환</button>` : ''}</div>` : ''}
+            <div class="tlops"><button class="mini" data-act="edit-tl" data-id="${x.id}">수정</button>
+              <button class="mini" data-act="del-tl" data-id="${x.id}">삭제</button></div>
+          </div>` : ''}
         </div>`;
       }).join('')}
       </div></div>`;
@@ -681,11 +684,13 @@ function renderCandidates(t){
           <h4>${CAND_CATS[c.category].e} ${esc(c.name)}
             <span class="stpill ${c.status}">${CAND_STATUS[c.status]}</span></h4>
           <div class="m">${CAND_CATS[c.category].n}${c.slot ? ' · ' + esc(c.slot) : ''}${c.price ? ' · ' + esc(c.price) : ''}</div>
+          ${c.address ? `<div class="m">${esc(c.address)}</div>` : ''}
         </div>
         <button class="mini" data-act="edit-cand" data-id="${c.id}">수정</button>
       </div>
       ${c.note ? `<p>${esc(c.note)}</p>` : ''}
       <div class="chips" style="margin-top:8px">
+        ${c.mapUrl ? `<a class="chip sm maplink" href="${esc(c.mapUrl)}" target="_blank" rel="noopener">📍 지도</a>` : ''}
         ${Object.keys(CAND_STATUS).map(k => `<button class="chip sm ${c.status === k ? 'on' : ''}" data-act="cand-status" data-id="${c.id}" data-v="${k}">${CAND_STATUS[k]}</button>`).join('')}
         <button class="chip sm" data-act="cand-to-place" data-id="${c.id}">📍 장소로 저장</button>
       </div>
@@ -707,13 +712,17 @@ function candForm(t, id){
       <div class="field"><label>예상 가격</label><input type="text" name="price" value="${esc(c ? c.price : '')}" placeholder="예: 4인 약 200,000원"></div>
     </div>
     <div class="field"><label>특징 · 장단점 메모</label><textarea name="note" placeholder="웨이팅, 위치, 결제, 인원 조건, 대안 등">${esc(c ? c.note : '')}</textarea></div>
+    <div class="field"><label>주소</label><input type="text" name="address" value="${esc(c ? c.address : '')}" placeholder="예: 충북 단양군 단양읍 상진2길 41"></div>
+    <div class="field"><label>지도 링크</label><input type="text" name="mapUrl" value="${esc(c ? c.mapUrl : '')}" placeholder="https://naver.me/...">
+      <div class="hint">링크를 넣으면 카드에 📍 지도 버튼이 생겨요.</div></div>
     <button class="btn" type="submit">저장</button>
     ${c ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
   </form>`);
   sheetEl.querySelector('#cdForm').addEventListener('submit', ev => {
     ev.preventDefault(); const fm = ev.target;
     const v = {name:fm.name.value.trim(), category:fm.category.value, status:fm.status.value,
-               slot:fm.slot.value.trim(), price:fm.price.value.trim(), note:fm.note.value.trim()};
+               slot:fm.slot.value.trim(), price:fm.price.value.trim(), note:fm.note.value.trim(),
+               address:fm.address.value.trim(), mapUrl:fm.mapUrl.value.trim()};
     if (c) Object.assign(c, v);
     else t.candidates.push(Object.assign({id:uid('cd')}, v));
     save(); closeSheet(); render();
@@ -775,7 +784,7 @@ function renderMoney(t){
   </div>
   ${list.length ? Object.keys(byDate).sort().map(d => {
     const sum = byDate[d].reduce((s, e) => s + e.amountKRW, 0);
-    return `<div class="sec-title"><h3>${dOnly(d)} ${d ? '(' + wd(d) + ')' : ''}</h3><span class="n">${num(sum)}원</span></div>
+    return `<div class="sec-title"><h3>${d ? `${dOnly(d)} (${wd(d)})` : '날짜 미지정'}</h3><span class="n">${num(sum)}원</span></div>
     <div class="card" style="padding:4px 14px">${byDate[d].map(e => `
       <div class="exprow" data-act="edit-exp" data-id="${e.id}">
         <div class="ic">${catE(e.category)}</div>
@@ -831,6 +840,7 @@ function renderPlaces(){
           <div class="grow">
             <h4>${PLACE_CATS[p.category].e} ${esc(p.name)} ${p.nameLocal ? `<span class="loc">${esc(p.nameLocal)}</span>` : ''}</h4>
             <div class="loc" style="margin-top:2px">${esc(p.city || '')}${p.area ? ' · ' + esc(p.area) : ''}${p.visitedDate ? ' · ' + dOnly(p.visitedDate) + ' 방문' : ''}${p.price ? ' · ' + esc(p.price) : ''}</div>
+            ${p.address ? `<div class="loc" style="margin-top:2px">${esc(p.address)}</div>` : ''}
           </div>
           <button class="mini" data-act="edit-place" data-id="${p.id}">수정</button>
         </div>
@@ -839,6 +849,7 @@ function renderPlaces(){
         ${p.access ? `<div class="tiny" style="margin-top:7px;color:#3f4550">📍 <b>이동·위치</b> ${esc(p.access)}</div>` : ''}
         <div class="row" style="margin-top:9px;gap:8px;flex-wrap:wrap">
           <div class="stars">${[1,2,3,4,5].map(n => `<button class="${p.rating && n <= p.rating ? 'on' : ''}" data-act="rate" data-id="${p.id}" data-v="${n}">★</button>`).join('')}</div>
+          ${p.mapUrl ? `<a class="chip sm maplink" href="${esc(p.mapUrl)}" target="_blank" rel="noopener">📍 지도</a>` : ''}
           <button class="pill ${p.revisit === 'up' ? 'up' : ''}" data-act="revisit" data-id="${p.id}" data-v="up">👍 재방문</button>
           <button class="pill ${p.revisit === 'down' ? 'down' : ''}" data-act="revisit" data-id="${p.id}" data-v="down">👎 글쎄</button>
           ${p.tripId ? `<span class="pill" data-act="open-trip" data-id="${p.tripId}">✈️ ${esc(tripLabel(p.tripId))}</span>` : ''}
@@ -929,7 +940,7 @@ function tripForm(t){
       const code = (f.curCode.value || '').trim().toUpperCase(), rate = Number(f.curRate.value);
       if (code && rate > 0) nt.exchangeRates.push({code, name:'', rate, baseDate:nt.startDate});
       DB.trips.unshift(normalize({trips:[nt]}).trips[0]);
-      S.tripId = DB.trips[0].id; S.sub = 'prep';
+      S.tripId = DB.trips[0].id; S.sub = 'timeline';
     }
     save(); closeSheet(); render(); toast('저장했어요');
   });
@@ -1052,7 +1063,7 @@ function checkForm(t){
 /* ---------------- timeline form ---------------- */
 function tlForm(t, id){
   const x = id ? t.timeline.find(v => v.id === id) : null;
-  const dayOpts = Array.from({length: Math.max(1, nights(t.startDate, t.endDate) + 1)}, (_, i) => i + 1);
+  const dayOpts = Array.from({length: Math.max(1, nights(t.startDate, t.endDate) + 1, ...t.timeline.map(v => Number(v.day) || 1))}, (_, i) => i + 1);
   let tmpMode = x ? (x.mode || '') : '';
   openSheet(x ? '일정 수정' : '일정 추가', `<form id="tlForm">
     <div class="three">
@@ -1090,7 +1101,8 @@ function tlForm(t, id){
                status:fm.status.value, note:fm.note.value.trim(), planB:fm.planB.value.trim(),
                area:fm.area.value.trim(), mode:tmpMode, duration:fm.duration.value.trim(),
                transitNote:fm.transitNote.value.trim(),
-               date: new Date(new Date(t.startDate + 'T00:00:00').getTime() + (Number(fm.day.value) - 1) * 86400000).toISOString().slice(0, 10)};
+               date: (() => { const sd = new Date(t.startDate + 'T00:00:00');
+                 return isFinite(sd) ? new Date(sd.getTime() + (Number(fm.day.value) - 1) * 86400000).toISOString().slice(0, 10) : ''; })()};
     if (x) Object.assign(x, v); else t.timeline.push(Object.assign({id:uid('tl')}, v));
     save(); closeSheet(); render();
   });
@@ -1243,6 +1255,9 @@ function placeForm(id){
     </div>
     <div class="field"><label>세부 권역</label><input type="text" name="area" value="${esc(p ? p.area : '')}" placeholder="예: 시내 중심"></div>
     <div class="field"><label>이동·위치 메모</label><input type="text" name="access" value="${esc(p ? p.access : '')}" placeholder="예: ○○몰 1층 · 지하철 도보 5분"></div>
+    <div class="field"><label>주소</label><input type="text" name="address" value="${esc(p ? p.address : '')}" placeholder="예: 충북 단양군 가곡면 두산길 196-86"></div>
+    <div class="field"><label>지도 링크</label><input type="text" name="mapUrl" value="${esc(p ? p.mapUrl : '')}" placeholder="https://naver.me/...">
+      <div class="hint">링크를 넣으면 카드에 📍 지도 버튼이 생겨요.</div></div>
     <div class="field"><label>별점 · 재방문</label>
       <div class="row" style="gap:10px"><div class="stars" id="starPick">${[1,2,3,4,5].map(n => `<button type="button" class="${tmpRating && n <= tmpRating ? 'on' : ''}" data-star="${n}">★</button>`).join('')}</div>
       <div class="chips"><button type="button" class="chip sm ${tmpRevisit === 'up' ? 'on' : ''}" data-rev="up">👍</button><button type="button" class="chip sm ${tmpRevisit === 'down' ? 'on' : ''}" data-rev="down">👎</button></div></div>
@@ -1264,13 +1279,14 @@ function placeForm(id){
     const v = {city:fm.city.value.trim(), name:fm.name.value.trim(), nameLocal:fm.nameLocal.value.trim(),
       category:fm.category.value, summary:fm.summary.value.trim(), tip:fm.tip.value.trim(),
       price:fm.price.value.trim(), tripId:fm.tripId.value, rating:tmpRating, revisit:tmpRevisit,
-      area:fm.area.value.trim(), access:fm.access.value.trim()};
+      area:fm.area.value.trim(), access:fm.access.value.trim(),
+      address:fm.address.value.trim(), mapUrl:fm.mapUrl.value.trim()};
     if (p) {
       Object.assign(p, v);
       if (v.tripId) { const tp = trip(v.tripId); p.visitedDate = p.visitedDate || (tp ? tp.startDate : ''); }
     } else {
       const tp = v.tripId ? trip(v.tripId) : null;
-      DB.places.push(normalize({places:[Object.assign({id:uid('pl'), address:'', visitedDate: tp ? tp.startDate : ''}, v)]}).places[0]);
+      DB.places.push(normalize({places:[Object.assign({id:uid('pl'), visitedDate: tp ? tp.startDate : ''}, v)]}).places[0]);
     }
     save(); closeSheet(); render(); toast('장소를 저장했어요');
   });
@@ -1322,6 +1338,7 @@ function doImport(data, mode){
         arr(t.prep[k]).forEach(item => { if (!arr(cur.prep[k]).some(x => x.id === item.id)) cur.prep[k].push(item); });
       });
       arr(t.timeline).forEach(item => { if (!arr(cur.timeline).some(x => x.id === item.id)) cur.timeline.push(item); });
+      arr(t.candidates).forEach(item => { if (!arr(cur.candidates).some(x => x.id === item.id)) cur.candidates.push(item); });
       arr(t.expenses).forEach(item => { if (!arr(cur.expenses).some(x => x.id === item.id)) cur.expenses.push(item); });
       arr(t.exchangeRates).forEach(r => { if (!arr(cur.exchangeRates).some(x => x.code === r.code)) cur.exchangeRates.push(r); });
       arr(t.companions).forEach(p => { if (!arr(cur.companions).some(x => x.id === p.id)) cur.companions.push(p); });
@@ -1358,7 +1375,7 @@ document.addEventListener('click', (ev) => {
   switch (act) {
     case 'noop': break;
     case 'tab': S.tab = el.dataset.tab; if (S.tab === 'trips') S.tripId = null; render(); break;
-    case 'back': S.tripId = null; S.sub = 'prep'; render(); break;
+    case 'back': S.tripId = null; S.sub = 'timeline'; render(); break;
     case 'close-sheet': closeSheet(); break;
     case 'data': dataSheet(); break;
     case 'import': $('#fileInput').click(); break;
@@ -1372,9 +1389,10 @@ document.addEventListener('click', (ev) => {
         DB.trips = DB.trips.filter(x => x.id !== id); DB.places.forEach(p => { if (p.tripId === id) p.tripId = ''; });
         S.tripId = null; save(); render();
       }, true); break;
-    case 'open-trip': S.tab = 'trips'; S.tripId = id; S.sub = 'prep'; S.day = 'all'; render(); break;
+    case 'open-trip': S.tab = 'trips'; S.tripId = id; S.sub = 'timeline'; S.day = 'all'; render(); break;
     case 'sub': S.sub = el.dataset.sub; render(); break;
     case 'day': S.day = el.dataset.day; render(); break;
+    case 'tl-open': el.classList.toggle('exp'); break;
     case 'exp-filter': S.expFilter = el.dataset.f; render(); break;
     case 'add-companion': companionForm(t); break;
     case 'edit-companion': companionForm(t, id); break;
@@ -1448,7 +1466,8 @@ document.addEventListener('click', (ev) => {
       if (!c) break;
       const cat = (c.category === 'restaurant' || c.category === 'cafe') ? 'food' : 'sight';
       DB.places.push(normalize({places:[{id:uid('pl'), city:t.city, name:c.name, category:cat,
-        summary:c.price, tip:c.note, tripId:t.id, visitedDate:t.startDate, area:'', access:''}]}).places[0]);
+        summary:c.price, tip:c.note, tripId:t.id, visitedDate:t.startDate, area:'', access:'',
+        address:c.address || '', mapUrl:c.mapUrl || ''}]}).places[0]);
       save(); toast('지역 모아보기에 추가했어요');
       break;
     }
