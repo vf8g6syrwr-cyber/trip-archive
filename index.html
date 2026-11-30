@@ -119,7 +119,7 @@
   .tlrow{display:flex;align-items:center;gap:7px;min-height:22px;cursor:pointer}
   .tlrow .time{font-size:12px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;width:38px;flex:none}
   .tlrow .tt{font-size:14px;font-weight:800;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tlrow .chev{flex:none;font-size:9px;color:#aab1bd;padding:2px 3px;transition:transform .15s}
+  .tlrow .chev{flex:none;font-size:10px;color:#8b93a1;padding:2px 3px;transition:transform .15s}
   .tlrow .areabadge{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tlitem.exp .tlrow .chev{transform:rotate(180deg)}
   .tlx{display:none;margin:6px 0 0 45px}
@@ -1392,7 +1392,11 @@ document.addEventListener('click', (ev) => {
     case 'open-trip': S.tab = 'trips'; S.tripId = id; S.sub = 'timeline'; S.day = 'all'; render(); break;
     case 'sub': S.sub = el.dataset.sub; render(); break;
     case 'day': S.day = el.dataset.day; render(); break;
-    case 'tl-open': el.classList.toggle('exp'); break;
+    case 'tl-open': {
+      if (el.querySelector('.tlx')) el.classList.toggle('exp');
+      else tlForm(t, id);   /* 펼칠 메모가 없으면 바로 수정 */
+      break;
+    }
     case 'exp-filter': S.expFilter = el.dataset.f; render(); break;
     case 'add-companion': companionForm(t); break;
     case 'edit-companion': companionForm(t, id); break;
