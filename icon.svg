@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="나만의 여행 아카이브">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b224e"/>
+      <stop offset="1" stop-color="#0c7882"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.12" r="0.6">
+      <stop offset="0" stop-color="#3cc8be" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#3cc8be" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <path d="M150 318 A150 150 0 0 1 392 268" fill="none" stroke="#ffffff" stroke-width="10"
+        stroke-linecap="round" stroke-dasharray="22 20" opacity="0.95"/>
+  <path d="M242 296 L414 208 L232 250 L206 292 Z" fill="#ffffff"/>
+  <path d="M232 250 L414 208 L234 340 Z" fill="#c6f0eb"/>
+  <circle cx="392" cy="268" r="16" fill="#ffd666"/>
+</svg>

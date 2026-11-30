@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>나만의 여행 아카이브</title>
+<meta name="description" content="여행 기록·계획 대비 실행·지출 정산·지역별 맛집을 한 곳에 모으는 나만의 여행 아카이브">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="여행노트">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f2f2f7; --card:#ffffff; --ink:#0f1115; --ink2:#6b7280; --ink3:#9ca3af;
+    --line:#e6e6eb; --line2:#f0f0f4;
+    --accent:#0a84ff; --teal:#0f9b8e; --amber:#e8890c; --red:#ff3b30; --green:#12805c;
+    --r:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; font-size:15px; line-height:1.45;
+    overscroll-behavior-y:none;
+  }
+  button{font-family:inherit; cursor:pointer}
+  input,select,textarea{font-family:inherit; font-size:16px}
+  .app{max-width:540px; margin:0 auto; min-height:100dvh; position:relative;
+       padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky; top:0; z-index:30;
+    padding:calc(env(safe-area-inset-top) + 12px) 18px 10px;
+    background:rgba(242,242,247,.82); backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid rgba(0,0,0,.05);
+  }
+  .hrow{display:flex; align-items:center; gap:10px; min-height:34px}
+  .hrow h1{font-size:24px; font-weight:800; letter-spacing:-.5px; margin:0; flex:1; min-width:0;
+           white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .hsub{font-size:12.5px; color:var(--ink2); margin-top:2px; font-weight:600}
+  .iconbtn{
+    width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    display:grid;place-items:center;font-size:16px;color:#374151;flex:none;
+  }
+  .iconbtn:active{transform:scale(.96)}
+  .backbtn{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;font-weight:700;font-size:14px}
+  /* ---------- layout ---------- */
+  main{padding:14px 16px 8px}
+  .card{background:var(--card); border-radius:var(--r); padding:16px; box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.25)}
+  .card + .card{margin-top:12px}
+  .muted{color:var(--ink2)}
+  .tiny{font-size:12px}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 8px}
+  .sec-title h3{font-size:14px;margin:0;font-weight:800;letter-spacing:-.2px;color:#111}
+  .sec-title .n{font-size:12px;color:var(--ink2);font-weight:700}
+  .row{display:flex;align-items:center;gap:10px}
+  .grow{flex:1;min-width:0}
+  .empty{text-align:center;padding:26px 14px;color:var(--ink2);font-size:13.5px;line-height:1.7}
+  .empty .big{font-size:30px;display:block;margin-bottom:8px;opacity:.85}
+  .hr{height:1px;background:var(--line2);margin:12px 0}
+  .btn{
+    border:0;border-radius:14px;padding:13px 16px;font-weight:700;font-size:15px;
+    background:#111;color:#fff;width:100%;
+  }
+  .btn:active{opacity:.85}
+  .btn.ghost{background:#fff;color:#111;border:1px solid var(--line)}
+  .btn.teal{background:var(--teal)}
+  .btn.sm{padding:9px 12px;font-size:13.5px;border-radius:11px;width:auto}
+  .btn.danger{background:#fff;color:var(--red);border:1px solid #ffd5d2}
+  .linkbtn{background:none;border:0;color:var(--accent);font-weight:700;font-size:13px;padding:6px 2px}
+  /* ---------- chips / seg ---------- */
+  .seg{display:flex;background:#e8e8ee;border-radius:13px;padding:3px;gap:2px}
+  .seg button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:10px;font-weight:700;
+              font-size:13px;color:#4b5563;transition:background .15s}
+  .seg button.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.13)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:#374151;
+  }
+  .chip.on{background:#111;color:#fff;border-color:#111}
+  .chip.sm{padding:4px 9px;font-size:11.5px}
+  .chip.soft{background:#f4f4f7;border-color:transparent;color:#4b5563}
+  .chip .x{color:#9ca3af;font-weight:800;margin-left:2px}
+  .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .badge.done{background:#e7f7ee;color:#12805c}
+  .badge.changed{background:#fff2e0;color:#b25c00}
+  .badge.planned{background:#ebf0ff;color:#3b4bcc}
+  .badge.skipped{background:#f1f2f5;color:#6b7280}
+  .badge.pre{background:#eaf4ff;color:#0b62c4}
+  .badge.onsite{background:#f0f7ee;color:#3f7d20}
+  /* ---------- trip card ---------- */
+  .tripcard{padding:0;overflow:hidden;border-radius:20px}
+  .tripcard .top{display:flex;gap:12px;padding:16px 16px 12px;align-items:flex-start}
+  .em{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;flex:none;
+      background:linear-gradient(160deg,#1b224e,#0c7882)}
+  .tripcard h2{margin:0;font-size:17.5px;font-weight:800;letter-spacing:-.3px}
+  .tripcard .meta{font-size:12.5px;color:var(--ink2);font-weight:600;margin-top:3px}
+  .tripcard .foot{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line2);
+                  background:#fbfbfd;flex-wrap:wrap}
+  .kpi{display:flex;gap:14px;margin-left:auto}
+  .kpi div{text-align:right}
+  .kpi b{display:block;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .kpi span{font-size:10.5px;color:var(--ink3);font-weight:700}
+  /* ---------- timeline ---------- */
+  .tl{position:relative;padding-left:20px}
+  .tl:before{content:"";position:absolute;left:6px;top:8px;bottom:10px;width:2px;background:var(--line)}
+  .tlitem{position:relative;padding:0 0 16px}
+  .tlitem:before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;
+                 background:#fff;border:2.5px solid #c9ccd6}
+  .tlitem.done:before{border-color:#1f9d6b}
+  .tlitem.changed:before{border-color:#e8890c}
+  .tlitem.skipped:before{border-color:#c9ccd6;background:#eceef3}
+  .tlhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .tlhead .time{font-size:12.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:42px}
+  .tlhead .tt{font-size:14.5px;font-weight:800;letter-spacing:-.2px;flex:1;min-width:120px}
+  .tlbody{margin:5px 0 0 50px;font-size:13px;color:#454b57}
+  .tlbody .lab{font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:.04em;margin-right:4px}
+  .tlbody .plan{color:#6b7280}
+  .tlbody .act{color:#111}
+  .tlops{display:flex;gap:6px;margin-left:50px;margin-top:6px}
+  .mini{border:1px solid var(--line);background:#fff;border-radius:9px;padding:3px 8px;font-size:11.5px;color:#4b5563;font-weight:700}
+  .mini.pb{background:#f3f0ff;border-color:#ddd4ff;color:#5b3fd1}
+  .areabadge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:#0b6b5f;background:#e7f6f3;border-radius:6px;padding:2px 6px}
+  .planb{margin:7px 0 0 50px;background:#f7f4ff;border:1px solid #e2daff;border-radius:11px;padding:8px 10px;font-size:12.5px;color:#4a3596;line-height:1.5}
+  .planb b{font-size:10.5px;letter-spacing:.03em;display:block;margin-bottom:2px;color:#6b4fd8}
+  .planb .bapply{display:block;width:fit-content;margin-top:6px;border:0;background:#6b4fd8;color:#fff;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800}
+  .transitbar{margin:0 0 10px 4px;padding:6px 9px;background:#f6f7fa;border:1px dashed #dfe3ea;border-radius:8px;font-size:11px;color:#5b6270;font-weight:700;line-height:1.4}
+  .transitbar .l1{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+  .transitbar .md{font-size:12px;line-height:1}
+  .transitbar .t2{margin-top:2px;font-weight:600;color:#7b8291}
+  .transitbar .jump{color:#b42318;font-weight:800}
+  .candcard{padding:13px 14px;margin-bottom:9px}
+  .candcard h4{margin:0;font-size:14.5px;font-weight:800;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+  .candcard .m{font-size:11.5px;color:var(--ink2);margin-top:2px}
+  .candcard p{margin:6px 0 0;font-size:12.5px;color:#3f4550;line-height:1.55}
+  .stpill{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px}
+  .stpill.considering{background:#eef2ff;color:#3b4bcc}
+  .stpill.confirmed{background:#e7f7ee;color:#12805c}
+  .stpill.held{background:#f1f2f5;color:#6b7280}
+  /* ---------- expenses ---------- */
+  .sumgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .sumcell{background:#f7f7fa;border-radius:13px;padding:9px 10px}
+  .sumcell span{font-size:10.5px;font-weight:800;color:var(--ink3);display:block}
+  .sumcell b{font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .exprow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line2)}
+  .exprow:last-child{border-bottom:0}
+  .exprow .ic{width:32px;height:32px;border-radius:10px;background:#f4f4f8;display:grid;place-items:center;font-size:15px;flex:none}
+  .exprow .t{font-size:14px;font-weight:700;letter-spacing:-.2px}
+  .exprow .m{font-size:11.5px;color:var(--ink2);margin-top:2px}
+  .exprow .amt{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+  .exprow .amt small{display:block;font-size:10.5px;color:var(--ink3);font-weight:700}
+  .daytotal{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);font-weight:700;
+            padding:8px 0 4px;border-top:1px dashed var(--line)}
+  .setrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}
+  .setrow:last-child{border-bottom:0}
+  .netpos{color:#0d7a52;font-weight:800}
+  .netneg{color:#c2410c;font-weight:800}
+  .transfer{display:flex;align-items:center;gap:8px;background:#f7f7fa;border-radius:12px;padding:11px 12px;margin-top:8px;font-size:13.5px}
+  .transfer b{font-variant-numeric:tabular-nums}
+  /* ---------- places ---------- */
+  .placecard{padding:14px}
+  .placecard h4{margin:0;font-size:15px;font-weight:800;letter-spacing:-.2px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+  .placecard .loc{font-size:11.5px;color:var(--ink3);font-weight:600}
+  .placecard p{margin:6px 0 0;font-size:13px;color:#3f4550}
+  .tipbox{margin-top:8px;background:#fffaf0;border:1px solid #fde9c3;border-radius:11px;padding:8px 10px;font-size:12px;color:#8a5a00;line-height:1.5}
+  .stars{display:flex;gap:2px;align-items:center;font-size:15px;line-height:1}
+  .stars .s{color:#d9dce3}
+  .stars .s.on{color:#ffb400}
+  .stars button{background:none;border:0;padding:0 1px;font-size:15px;color:#d9dce3}
+  .stars button.on{color:#ffb400}
+  .pill{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#f1f2f5;color:#4b5563;border:0}
+  .pill.up{background:#e7f7ee;color:#12805c}
+  .pill.down{background:#fdecea;color:#b42318}
+  /* ---------- bottom nav ---------- */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    display:flex;justify-content:center;gap:6px;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.9);backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-top:1px solid rgba(0,0,0,.07);
+  }
+  nav.tabs .inner{display:flex;gap:6px;width:100%;max-width:540px}
+  nav.tabs button{
+    flex:1;border:0;background:none;padding:6px 4px;border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;gap:2px;color:#9aa1ad;font-size:11px;font-weight:800;
+  }
+  nav.tabs button .ic{font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.55}
+  nav.tabs button.on{color:var(--accent)}
+  nav.tabs button.on .ic{filter:none;opacity:1}
+  /* ---------- sheet ---------- */
+  #overlay{position:fixed;inset:0;background:rgba(15,18,25,.38);z-index:60;display:none}
+  #overlay.on{display:block}
+  #sheetWrap{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center}
+  #sheetWrap.on{display:flex}
+  .sheet{
+    width:100%;max-width:540px;max-height:90dvh;overflow:auto;background:#fff;
+    border-radius:22px 22px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px rgba(16,24,40,.2);animation:up .24s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes up{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .grab{width:38px;height:5px;border-radius:3px;background:#d7d9e0;margin:6px auto 10px}
+  .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sheet-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px;flex:1}
+  .sheet-head .x{border:0;background:#f1f2f5;width:30px;height:30px;border-radius:50%;font-size:14px;color:#4b5563}
+  .field{margin-bottom:12px}
+  .field > label{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:5px;letter-spacing:.01em}
+  .field input[type=text],.field input[type=date],.field input[type=number],.field select,.field textarea{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fafafd;color:#111;
+    outline:none;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:#9cc7ff;background:#fff}
+  .field textarea{min-height:74px;resize:vertical;line-height:1.5}
+  .field .hint{font-size:11.5px;color:var(--ink3);margin-top:4px;font-weight:600}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .inline{display:flex;gap:8px;align-items:center}
+  .chk{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:#fafafd;font-size:14px;font-weight:600}
+  .chk input{width:19px;height:19px;accent-color:var(--accent)}
+  .chklist{display:flex;flex-direction:column;gap:7px}
+  .ratebox{background:#f2f7ff;border:1px solid #d8e7ff;border-radius:13px;padding:11px 12px;font-size:13px;color:#12448a;font-weight:700}
+  .convbig{font-size:22px;font-weight:900;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .switchnote{font-size:12px;color:var(--ink2);line-height:1.6}
+  #toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+         background:rgba(20,22,28,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;
+         opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  .kv{display:flex;gap:8px;font-size:13px;padding:3px 0}
+  .kv .k{color:var(--ink2);min-width:64px;font-weight:700}
+  .kv .v{font-weight:600;flex:1;word-break:break-word}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="hrow" id="hrow"></div>
+    <div class="hsub" id="hsub"></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" id="tabs">
+  <div class="inner">
+    <button data-act="tab" data-tab="trips"><span class="ic">✈️</span>여행 기록</button>
+    <button data-act="tab" data-tab="places"><span class="ic">🗺️</span>지역 모아보기</button>
+  </div>
+</nav>
+
+<div id="overlay" data-act="close-sheet"></div>
+<div id="sheetWrap"><div id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="fileInput" accept=".json,application/json" class="hidden">
+
+<script>
+/* =========================================================
+   나만의 여행 아카이브 — 빈 껍데기 앱 (개인 데이터 하드코딩 없음)
+   모든 데이터는 localStorage 'my_trip_archive_v1' 에만 저장되고,
+   '데이터 불러오기(.json)' 로 넣거나 '백업' 으로 내보낸다.
+   ========================================================= */
+const STORE_KEY = 'my_trip_archive_v1';
+const SCHEMA = 1;
+
+const uid = (p) => p + '-' + Math.random().toString(36).slice(2, 9);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = (n) => (Math.round(Number(n) || 0)).toLocaleString('ko-KR') + '원';
+const num = (n, d = 0) => (Number(n) || 0).toLocaleString('ko-KR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const todayStr = () => new Date().toLocaleDateString('sv-SE');
+const dOnly = (s) => String(s || '').replace(/-/g, '.');
+const wd = (s) => { const d = new Date(s + 'T00:00:00'); return isNaN(d) ? '' : '일월화수목금토'[d.getDay()]; };
+const nights = (a, b) => { const x = new Date(a), y = new Date(b); return Math.max(0, Math.round((y - x) / 86400000)); };
+const CATS = [
+  {k:'meal', e:'🍽️', n:'식사'}, {k:'snack', e:'🍡', n:'간식'}, {k:'taxi', e:'🚕', n:'교통'},
+  {k:'ticket', e:'🎫', n:'입장·티켓'}, {k:'stay', e:'🏨', n:'숙박'}, {k:'flight', e:'✈️', n:'항공'},
+  {k:'shop', e:'🛍️', n:'쇼핑'}, {k:'gift', e:'🎁', n:'기념품'}, {k:'insurance', e:'🛡️', n:'보험'}, {k:'etc', e:'📦', n:'기타'}
+];
+const catE = (k) => (CATS.find(c => c.k === k) || CATS[9]).e;
+const STATUS = {planned:'계획', done:'완료', changed:'변경', skipped:'미실행'};
+const MODES = [['taxi','🚕 디디·택시'], ['subway','🚇 지하철'], ['shuttle','🚌 셔틀·버스'], ['walk','🚶 도보'], ['flight','✈️ 항공'], ['train','🚆 기차']];
+const modeIcon = (m) => { const f = MODES.find(x => x[0] === m); return f ? f[1].split(' ')[0] : '➡️'; };
+const modeLabel = (m) => { const f = MODES.find(x => x[0] === m); return f ? f[1].slice(2) : ''; };
+const CAND_CATS = {restaurant:{e:'🍽️', n:'식당'}, cafe:{e:'☕', n:'카페'}, sight:{e:'🎡', n:'관광'}, stay:{e:'🏨', n:'숙소'}};
+const CAND_STATUS = {considering:'고려중', confirmed:'확정', held:'보류'};
+const PLACE_CATS = {food:{e:'🍽️', n:'맛집'}, sight:{e:'🎡', n:'관광·체험'}, shop:{e:'🛍️', n:'쇼핑·기타'}};
+
+/* ---------------- storage ---------------- */
+function emptyDB(){ return {app:'my-trip-archive', schemaVersion:SCHEMA, updatedAt:new Date().toISOString(), trips:[], places:[], cities:[], settings:{owner:''}}; }
+function arr(x){ return Array.isArray(x) ? x : []; }
+function normalize(raw){
+  const d = Object.assign(emptyDB(), raw || {});
+  d.trips = arr(d.trips).map(t => {
+    t.id = t.id || uid('trip');
+    t.companions = arr(t.companions).map(c => ({id:c.id || uid('p'), name:c.name || '', role:c.role || '동행', note:c.note || ''}));
+    t.exchangeRates = arr(t.exchangeRates).map(r => ({code:(r.code || 'CNY').toUpperCase(), name:r.name || '', rate:Number(r.rate) || 1, baseDate:r.baseDate || ''}));
+    t.prep = t.prep || {};
+    t.prep.flights = arr(t.prep.flights);
+    t.prep.stays = arr(t.prep.stays);
+    t.prep.bookings = arr(t.prep.bookings);
+    t.prep.checklist = arr(t.prep.checklist).map(c => ({id:c.id || uid('c'), text:c.text || '', group:c.group || '준비물', done:!!c.done, note:c.note || ''}));
+    t.timeline = arr(t.timeline).map(x => ({
+      id:x.id || uid('tl'), day:Number(x.day) || 1, date:x.date || t.startDate || '',
+      time:x.time || '', title:x.title || '', plannedText:x.plannedText || x.plan || '',
+      actualText:x.actualText || x.actual || '', status:(x.status in STATUS) ? x.status : (x.status === '실행' ? 'done' : 'planned'),
+      note:x.note || '',
+      planB:x.planB || '',
+      area:x.area || '', mode:x.mode || '', duration:x.duration || '', transitNote:x.transitNote || ''
+    }));
+    t.candidates = arr(t.candidates).map(c => ({
+      id:c.id || uid('cd'), name:c.name || '',
+      category:(c.category in CAND_CATS) ? c.category : 'restaurant',
+      slot:c.slot || '', price:c.price || '', note:c.note || '',
+      status:(c.status in CAND_STATUS) ? c.status : 'considering'
+    }));
+    t.expenses = arr(t.expenses).map(e => {
+      const cur = (e.currency || 'KRW').toUpperCase();
+      const amount = Number(e.amount) || 0;
+      const rate = Number(e.rate) || (cur === 'KRW' ? 1 : 1);
+      let krw = Number(e.amountKRW);
+      if (!isFinite(krw) || krw === 0) krw = Math.round(amount * (cur === 'KRW' ? 1 : rate));
+      return {
+        id:e.id || uid('e'), date:e.date || t.startDate || '', item:e.item || '', category:e.category || 'etc',
+        kind:(e.kind === 'pre' ? 'pre' : 'onsite'), currency:cur, amount:amount, rate:rate, amountKRW:Math.round(krw),
+        payer:e.payer || '', splitWith:arr(e.splitWith).filter(Boolean), note:e.note || '', method:e.method || ''
+      };
+    });
+    return t;
+  });
+  d.places = arr(d.places).map(p => ({
+    id:p.id || uid('pl'), city:p.city || '', name:p.name || '', nameLocal:p.nameLocal || '',
+    category:(p.category in PLACE_CATS) ? p.category : 'food',
+    rating:(Number(p.rating) >= 1 && Number(p.rating) <= 5) ? Number(p.rating) : null,
+    revisit:p.revisit === 'up' || p.revisit === 'down' ? p.revisit : null,
+    summary:p.summary || '', tip:p.tip || '', price:p.price || '', address:p.address || '',
+    tripId:p.tripId || '', visitedDate:p.visitedDate || '',
+    area:p.area || '', access:p.access || ''
+  }));
+  d.cities = arr(d.cities).filter(Boolean);
+  return d;
+}
+let DB = (() => {
+  try { const raw = localStorage.getItem(STORE_KEY); return raw ? normalize(JSON.parse(raw)) : emptyDB(); }
+  catch(e){ return emptyDB(); }
+})();
+function save(){ DB.updatedAt = new Date().toISOString(); try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch(e){ toast('저장 공간이 부족해요'); } }
+
+/* ---------------- app state ---------------- */
+const S = { tab:'trips', tripId:null, sub:'prep', day:'all', city:'전체', placeArea:'전체', placeFilter:'all', expFilter:'all' };
+
+const $ = (s) => document.querySelector(s);
+const view = $('#view');
+const sheetEl = $('#sheet');
+const wrapEl = $('#sheetWrap');
+const overlayEl = $('#overlay');
+
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1900); }
+const trip = (id) => DB.trips.find(t => t.id === id);
+const curTrip = () => trip(S.tripId);
+const personName = (t, id) => { const c = (t.companions || []).find(x => x.id === id); return c ? c.name : ''; };
+
+/* ---------------- calculations ---------------- */
+function expTotal(t){ return t.expenses.reduce((s, e) => s + (Number(e.amountKRW) || 0), 0); }
+function kindTotal(t, kind){ return t.expenses.filter(e => e.kind === kind).reduce((s, e) => s + (Number(e.amountKRW) || 0), 0); }
+function currencyTotals(t){
+  const m = {};
+  t.expenses.forEach(e => { const c = e.currency || 'KRW'; m[c] = (m[c] || 0) + (Number(e.amount) || 0); });
+  return m;
+}
+function curName(t, code){
+  if (code === 'KRW') return '원';
+  const r = (t.exchangeRates || []).find(x => x.code === code);
+  return r && r.name ? r.name : code;
+}
+function rateOf(t, code){
+  if (code === 'KRW') return 1;
+  const r = (t.exchangeRates || []).find(x => x.code === code);
+  return r ? Number(r.rate) || 1 : 1;
+}
+function setPlan(t){
+  const ids = (t.companions || []).map(c => c.id);
+  const paid = {}, owed = {}, counted = {};
+  ids.forEach(i => { paid[i] = 0; owed[i] = 0; counted[i] = 0; });
+  let shared = 0, excluded = 0;
+  t.expenses.forEach(e => {
+    const amt = Number(e.amountKRW) || 0;
+    const sw = (e.splitWith || []).filter(x => ids.includes(x));
+    if (!sw.length || amt === 0) { excluded += amt; return; }
+    shared += amt;
+    if (e.payer && paid[e.payer] != null) paid[e.payer] += amt;
+    const share = amt / sw.length;
+    sw.forEach(p => { owed[p] += share; counted[p] += 1; });
+  });
+  const net = {}, rows = [];
+  const rnd = (x) => Math.sign(x) * Math.round(Math.abs(x));
+  ids.forEach(i => { net[i] = rnd(paid[i] - owed[i]); });
+  (t.companions || []).forEach(c => {
+    if (!counted[c.id] && !paid[c.id]) return;
+    rows.push({id:c.id, name:c.name, paid:Math.round(paid[c.id]), owed:Math.round(owed[c.id]), net:net[c.id]});
+  });
+  // 최소 송금 조합
+  const debt = rows.filter(r => r.net < -1).map(r => ({id:r.id, v:-r.net}));
+  const cred = rows.filter(r => r.net > 1).map(r => ({id:r.id, v:r.net}));
+  debt.sort((a,b) => b.v - a.v); cred.sort((a,b) => b.v - a.v);
+  const transfers = [];
+  let di = 0, ci = 0;
+  while (di < debt.length && ci < cred.length) {
+    const m = Math.min(debt[di].v, cred[ci].v);
+    if (m > 0.5) transfers.push({from:debt[di].id, to:cred[ci].id, amount:Math.round(m)});
+    debt[di].v -= m; cred[ci].v -= m;
+    if (debt[di].v < 1) di++;
+    if (cred[ci].v < 1) ci++;
+  }
+  return {rows, transfers, shared, excluded};
+}
+function planSummary(t){
+  const c = {planned:0, done:0, changed:0, skipped:0};
+  t.timeline.forEach(x => { c[(x.status in c) ? x.status : 'planned']++; });
+  const total = t.timeline.length;
+  const executed = c.done + c.changed;
+  return {c, total, executed, rate: total ? Math.round(executed / total * 100) : 0};
+}
+function allCities(){
+  const s = new Set();
+  DB.trips.forEach(t => t.city && s.add(t.city));
+  DB.places.forEach(p => p.city && s.add(p.city));
+  DB.cities.forEach(c => s.add(c));
+  return [...s];
+}
+function tripLabel(id){ const t = trip(id); return t ? t.title : ''; }
+
+/* ---------------- header / tabs ---------------- */
+function renderHeader(){
+  const h = $('#hrow'), sub = $('#hsub');
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  if (S.tab === 'trips' && S.tripId && curTrip()) {
+    const t = curTrip();
+    h.innerHTML = `<button class="iconbtn backbtn" data-act="back">‹ 여행</button>
+      <h1 style="font-size:19px">${esc(t.title)}</h1>
+      <button class="iconbtn" data-act="edit-trip" data-id="${t.id}" title="여행 수정">✏️</button>`;
+    sub.textContent = `${dOnly(t.startDate)} – ${dOnly(t.endDate)} · ${t.companions.length}명`;
+    return;
+  }
+  if (S.tab === 'trips') {
+    h.innerHTML = `<h1>여행 아카이브</h1><button class="iconbtn" data-act="data" title="데이터">⚙️</button>`;
+    sub.textContent = DB.trips.length ? `기록된 여행 ${DB.trips.length}개` : '여행을 기록해 보세요';
+  } else {
+    h.innerHTML = `<h1>지역 모아보기</h1><button class="iconbtn" data-act="data" title="데이터">⚙️</button>`;
+    const n = DB.places.length;
+    sub.textContent = n ? `장소 ${n}곳 · ${allCities().length}개 지역` : '맛집·관광·쇼핑을 모아 보세요';
+  }
+}
+
+/* ---------------- trips list ---------------- */
+function renderTrips(){
+  if (!DB.trips.length) {
+    view.innerHTML = `
+      <div class="card">
+        <div class="empty">
+          <span class="big">✈️</span>
+          아직 기록된 여행이 없어요.<br>
+          새 여행을 만들고 <b>데이터 불러오기</b>로<br>지난 여행 기록을 채울 수 있어요.
+        </div>
+        <button class="btn" data-act="add-trip">+ 새 여행</button>
+        <button class="btn ghost" style="margin-top:8px" data-act="data">📥 데이터 불러오기 / 백업</button>
+      </div>`;
+    return;
+  }
+  const cards = DB.trips.map(t => {
+    const total = expTotal(t);
+    const ps = planSummary(t);
+    const names = t.companions.map(c => c.name).filter(Boolean);
+    const who = names.length ? (names.length > 2 ? `${names[0]}, ${names[1]} 외 ${names.length - 2}명` : names.join(', ')) : '일행 미등록';
+    return `
+    <div class="card tripcard" data-act="open-trip" data-id="${t.id}">
+      <div class="top">
+        <div class="em">${esc(t.emoji || '✈️')}</div>
+        <div class="grow">
+          <h2>${esc(t.title)}</h2>
+          <div class="meta">${esc(t.city || '')} · ${dOnly(t.startDate)} – ${dOnly(t.endDate)} (${nights(t.startDate, t.endDate)}박)</div>
+          <div class="chips" style="margin-top:8px">${t.companions.slice(0, 4).map(c => `<span class="chip sm soft">${esc(c.name)}</span>`).join('')}${t.companions.length > 4 ? `<span class="chip sm soft">+${t.companions.length - 4}</span>` : ''}${!t.companions.length ? `<span class="chip sm soft">일행 추가</span>` : ''}</div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="tiny muted">👥 ${esc(who)}</span>
+        <span class="tiny muted">· 일정 ${ps.executed}/${ps.total}</span>
+        <div class="kpi">
+          <div><b>${won(total)}</b><span>총지출</span></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  view.innerHTML = `<div class="chips" style="margin:2px 0 12px">
+      <button class="chip on" data-act="noop">전체 ${DB.trips.length}</button>
+      <button class="chip" data-act="add-trip">+ 새 여행</button>
+      <button class="chip" data-act="data">⚙️ 데이터</button>
+    </div>` + cards;
+}
+
+/* ---------------- trip detail ---------------- */
+function renderTripDetail(){
+  const t = curTrip();
+  if (!t) { S.tripId = null; return renderTrips(); }
+  const c = t.companions;
+  const head = `
+    <div class="card" style="padding:14px">
+      <div class="row" style="align-items:flex-start">
+        <div class="em" style="width:44px;height:44px;font-size:22px">${esc(t.emoji || '✈️')}</div>
+        <div class="grow">
+          <div style="font-weight:800;font-size:15px">${esc(t.city || '')} ${t.country ? '· ' + esc(t.country) : ''}</div>
+          <div class="tiny muted" style="margin-top:2px">${dOnly(t.startDate)}(${wd(t.startDate)}) – ${dOnly(t.endDate)}(${wd(t.endDate)}) · ${nights(t.startDate, t.endDate)}박</div>
+        </div>
+        <div class="pill">${won(expTotal(t))}</div>
+      </div>
+      <div class="hr"></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <span class="tiny" style="font-weight:800;color:#6b7280">함께 간 일행 ${c.length}명</span>
+        <button class="linkbtn" data-act="add-companion">+ 일행 추가</button>
+      </div>
+      <div class="chips">
+        ${c.map(p => `<span class="chip sm" data-act="edit-companion" data-id="${p.id}">${esc(p.name)}${p.role && p.role !== '동행' ? ` <span style="opacity:.55;font-weight:700">· ${esc(p.role)}</span>` : ''}</span>`).join('') || '<span class="tiny muted">일행을 추가하면 지출 결제자·분담 대상에 자동으로 나와요.</span>'}
+      </div>
+      <div class="seg" style="margin-top:14px">
+        ${[['prep','준비'],['timeline','타임라인'],['cand','후보 비교'],['money','지출·정산']].map(([k, n]) =>
+          `<button class="${S.sub === k ? 'on' : ''}" data-act="sub" data-sub="${k}">${n}</button>`).join('')}
+      </div>
+    </div>`;
+  let body = '';
+  if (S.sub === 'prep') body = renderPrep(t);
+  else if (S.sub === 'timeline') body = renderTimeline(t);
+  else if (S.sub === 'cand') body = renderCandidates(t);
+  else body = renderMoney(t);
+  view.innerHTML = head + body;
+}
+
+/* ---------------- 준비 ---------------- */
+function renderPrep(t){
+  const fl = t.prep.flights, st = t.prep.stays, bk = t.prep.bookings, ck = t.prep.checklist;
+  const doneN = ck.filter(x => x.done).length;
+  return `
+  <div class="sec-title"><h3>✈️ 항공</h3><button class="linkbtn" data-act="add-flight">+ 추가</button></div>
+  ${fl.length ? fl.map(f => `
+    <div class="card" style="padding:14px">
+      <div class="row"><div class="grow">
+        <div style="font-weight:800">${esc(f.no || f.label || '항공편')} ${f.date ? `<span class="tiny muted">${dOnly(f.date)}</span>` : ''}</div>
+        <div class="tiny muted" style="margin-top:3px">${esc(f.dep || '')} ${f.depTime ? esc(f.depTime) : ''} → ${esc(f.arr || '')} ${f.arrTime ? esc(f.arrTime) : ''}</div>
+      </div>
+      <button class="mini" data-act="edit-flight" data-id="${f.id}">수정</button></div>
+      ${(f.seat || f.terminal || f.ref) ? `<div class="hr"></div><div class="tiny muted">${[f.seat && '좌석 ' + esc(f.seat), f.terminal && '터미널 ' + esc(f.terminal), f.ref && '예약 ' + esc(f.ref)].filter(Boolean).join(' · ')}</div>` : ''}
+      ${f.note ? `<div class="tiny" style="margin-top:6px;color:#454b57">${esc(f.note)}</div>` : ''}
+    </div>`).join('') : `<div class="card"><div class="empty" style="padding:16px">등록된 항공편이 없어요.</div></div>`}
+
+  <div class="sec-title"><h3>🏨 숙소</h3><button class="linkbtn" data-act="add-stay">+ 추가</button></div>
+  ${st.length ? st.map(s => `
+    <div class="card" style="padding:14px">
+      <div class="row"><div class="grow">
+        <div style="font-weight:800">${esc(s.name)}</div>
+        <div class="tiny muted" style="margin-top:3px">${s.checkIn ? dOnly(s.checkIn) : ''}${s.checkOut ? ' – ' + dOnly(s.checkOut) : ''}${s.nights ? ` · ${s.nights}박` : ''}${s.room ? ' · ' + esc(s.room) : ''}</div>
+      </div><button class="mini" data-act="edit-stay" data-id="${s.id}">수정</button></div>
+      ${(s.address || s.ref) ? `<div class="tiny muted" style="margin-top:6px">${[s.address && esc(s.address), s.ref && '예약번호 ' + esc(s.ref)].filter(Boolean).join(' · ')}</div>` : ''}
+      ${s.note ? `<div class="tiny" style="margin-top:6px;color:#454b57">${esc(s.note)}</div>` : ''}
+    </div>`).join('') : `<div class="card"><div class="empty" style="padding:16px">등록된 숙소가 없어요.</div></div>`}
+
+  <div class="sec-title"><h3>🎫 예약·메모</h3><button class="linkbtn" data-act="add-booking">+ 추가</button></div>
+  ${bk.length ? `<div class="card" style="padding:6px 14px">${bk.map(b => `
+    <div class="row" style="padding:9px 0;border-bottom:1px solid var(--line2)">
+      <div class="grow"><div style="font-weight:700;font-size:14px">${esc(b.label)}</div>
+        <div class="tiny muted">${[b.ref && '번호 ' + esc(b.ref), b.note && esc(b.note)].filter(Boolean).join(' · ')}</div></div>
+      <button class="mini" data-act="edit-booking" data-id="${b.id}">수정</button>
+    </div>`).join('')}</div>` : `<div class="card"><div class="empty" style="padding:16px">예약 내역을 추가해 보세요.</div></div>`}
+
+  <div class="sec-title"><h3>✅ 사전 준비 체크리스트</h3><span class="n">${doneN}/${ck.length}</span></div>
+  <div class="card" style="padding:12px">
+    <div class="chklist">
+      ${ck.map(x => `
+        <label class="chk">
+          <input type="checkbox" data-act="toggle-check" data-id="${x.id}" ${x.done ? 'checked' : ''}>
+          <span class="grow" style="${x.done ? 'text-decoration:line-through;color:#9ca3af' : ''}">
+            ${esc(x.text)}<span class="tiny muted" style="display:block">${esc(x.group || '준비물')}${x.note ? ' · ' + esc(x.note) : ''}</span>
+          </span>
+        </label>`).join('') || '<div class="tiny muted" style="padding:4px">준비물·예약 확인을 적어 두세요.</div>'}
+    </div>
+    <button class="btn ghost sm" style="margin-top:10px" data-act="add-check">+ 준비 항목 추가</button>
+  </div>`;
+}
+
+/* ---------------- 타임라인 ---------------- */
+function renderTimeline(t){
+  const ps = planSummary(t);
+  const days = [...new Set(t.timeline.map(x => Number(x.day) || 1))].sort((a, b) => a - b);
+  if (S.day !== 'all' && !days.includes(Number(S.day))) S.day = 'all';
+  const list = t.timeline
+    .filter(x => S.day === 'all' || Number(x.day) === Number(S.day))
+    .sort((a, b) => (Number(a.day) - Number(b.day)) || String(a.time).localeCompare(String(b.time)));
+  const byDay = {};
+  list.forEach(x => { const d = Number(x.day) || 1; (byDay[d] = byDay[d] || []).push(x); });
+  const areas = [...new Set(list.map(x => x.area).filter(Boolean))];
+  return `
+  <div class="card" style="padding:14px">
+    <div class="row" style="justify-content:space-between"><b style="font-size:14px">계획 대비 실행 요약</b>
+      <span class="pill" style="background:#ebf0ff;color:#3b4bcc">실행률 ${ps.rate}%</span></div>
+    <div class="sumgrid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sumcell"><span>전체</span><b>${ps.total}</b></div>
+      <div class="sumcell"><span>완료</span><b style="color:#12805c">${ps.c.done}</b></div>
+      <div class="sumcell"><span>변경</span><b style="color:#b25c00">${ps.c.changed}</b></div>
+      <div class="sumcell"><span>미실행</span><b style="color:#6b7280">${ps.c.skipped}</b></div>
+    </div>
+    <div class="tiny muted" style="margin-top:8px">계획 ${ps.total}건 중 완료 ${ps.c.done}건 · 현장 변경 ${ps.c.changed}건${ps.c.planned ? ` · 예정 ${ps.c.planned}건` : ''}${ps.c.skipped ? ` · 미실행 ${ps.c.skipped}건` : ''}</div>
+    ${areas.length ? `<div class="hr"></div><div class="tiny muted" style="margin-bottom:5px;font-weight:800">다녀온 권역</div>
+      <div class="chips">${areas.map(a => `<span class="areabadge">📍 ${esc(a)}</span>`).join('')}</div>` : ''}
+  </div>
+  <div class="chips" style="margin:14px 0 4px">
+    <button class="chip ${S.day === 'all' ? 'on' : ''}" data-act="day" data-day="all">전체</button>
+    ${days.map(d => `<button class="chip ${String(S.day) === String(d) ? 'on' : ''}" data-act="day" data-day="${d}">Day ${d}</button>`).join('')}
+    <button class="chip" data-act="add-tl">+ 일정</button>
+  </div>
+  ${list.length ? Object.keys(byDay).sort((a,b)=>a-b).map(d => {
+    const first = byDay[d][0];
+    const items = byDay[d];
+    return `<div class="sec-title"><h3>Day ${d}${first.date ? ` · ${dOnly(first.date)}(${wd(first.date)})` : ''}</h3></div>
+      <div class="card" style="padding:16px 16px 4px"><div class="tl">
+      ${items.map((x, i) => {
+        const prev = items[i - 1];
+        const jump = prev && prev.area && x.area && prev.area !== x.area;
+        const hasTransit = x.mode || x.duration || x.transitNote;
+        return `${prev && hasTransit ? `<div class="transitbar">
+            <div class="l1"><span class="md">${modeIcon(x.mode)}</span>
+            <span>${esc(modeLabel(x.mode) || '이동')}${x.duration ? ' · ' + esc(x.duration) : ''}</span>
+            ${jump ? `<span class="jump">권역 이동 ${esc(prev.area)} → ${esc(x.area)}</span>` : ''}</div>
+            ${x.transitNote ? `<div class="t2">${esc(x.transitNote)}</div>` : ''}
+          </div>` : ''}
+        <div class="tlitem ${x.status}">
+          <div class="tlhead">
+            <span class="time">${esc(x.time || '--:--')}</span>
+            <span class="tt">${esc(x.title)}</span>
+            <span class="badge ${x.status}">${STATUS[x.status] || '계획'}</span>
+          </div>
+          <div class="tlbody">
+            ${x.area ? `<div style="margin-bottom:3px"><span class="areabadge">📍 ${esc(x.area)}</span></div>` : ''}
+            ${x.plannedText ? `<div class="plan"><span class="lab">계획</span>${esc(x.plannedText)}</div>` : ''}
+            ${x.actualText ? `<div class="act"><span class="lab">${x.status === 'planned' ? '메모' : '실제'}</span>${esc(x.actualText)}</div>` : ''}
+            ${x.note ? `<div class="tiny muted" style="margin-top:3px">${esc(x.note)}</div>` : ''}
+          </div>
+          ${x.planB ? `<div class="planb"><b>PLAN B</b>${esc(x.planB)}
+            ${x.status !== 'skipped' ? `<button class="bapply" data-act="planb" data-id="${x.id}">플랜 B로 전환</button>` : ''}</div>` : ''}
+          <div class="tlops"><button class="mini" data-act="edit-tl" data-id="${x.id}">수정</button>
+            <button class="mini" data-act="del-tl" data-id="${x.id}">삭제</button></div>
+        </div>`;
+      }).join('')}
+      </div></div>`;
+  }).join('') : `<div class="card"><div class="empty"><span class="big">🗓️</span>일정이 없어요.<br>계획·실제·플랜 B를 나눠 기록해 보세요.</div>
+    <button class="btn" data-act="add-tl">+ 일정 추가</button></div>`}`;
+}
+
+/* ---------------- 후보 비교 ---------------- */
+function renderCandidates(t){
+  const order = {confirmed:0, considering:1, held:2};
+  const list = [...(t.candidates || [])].sort((a, b) => (order[a.status] - order[b.status]) || a.name.localeCompare(b.name));
+  const n = {confirmed:0, considering:0, held:0};
+  (t.candidates || []).forEach(c => n[c.status]++);
+  return `
+  <div class="card" style="padding:14px">
+    <div class="row" style="justify-content:space-between"><b style="font-size:14px">계획 단계 후보 비교</b>
+      <button class="linkbtn" data-act="add-cand">+ 후보</button></div>
+    <div class="tiny muted" style="margin-top:4px">식당·카페·숙소·체험 후보를 모아 두고, 확정 전에 한눈에 비교하세요.</div>
+    <div class="chips" style="margin-top:9px">
+      <span class="stpill confirmed">확정 ${n.confirmed}</span>
+      <span class="stpill considering">고려중 ${n.considering}</span>
+      <span class="stpill held">보류 ${n.held}</span>
+    </div>
+  </div>
+  ${list.length ? list.map(c => `
+    <div class="card candcard">
+      <div class="row" style="align-items:flex-start">
+        <div class="grow">
+          <h4>${CAND_CATS[c.category].e} ${esc(c.name)}
+            <span class="stpill ${c.status}">${CAND_STATUS[c.status]}</span></h4>
+          <div class="m">${CAND_CATS[c.category].n}${c.slot ? ' · ' + esc(c.slot) : ''}${c.price ? ' · ' + esc(c.price) : ''}</div>
+        </div>
+        <button class="mini" data-act="edit-cand" data-id="${c.id}">수정</button>
+      </div>
+      ${c.note ? `<p>${esc(c.note)}</p>` : ''}
+      <div class="chips" style="margin-top:8px">
+        ${Object.keys(CAND_STATUS).map(k => `<button class="chip sm ${c.status === k ? 'on' : ''}" data-act="cand-status" data-id="${c.id}" data-v="${k}">${CAND_STATUS[k]}</button>`).join('')}
+        <button class="chip sm" data-act="cand-to-place" data-id="${c.id}">📍 장소로 저장</button>
+      </div>
+    </div>`).join('')
+    : `<div class="card"><div class="empty"><span class="big">🧐</span>비교해 둔 후보가 없어요.<br>식당을 여러 곳 놓고 고를 때 여기에 모아 두세요.</div>
+      <button class="btn" data-act="add-cand">+ 후보 추가</button></div>`}`;
+}
+
+function candForm(t, id){
+  const c = id ? (t.candidates || []).find(x => x.id === id) : null;
+  openSheet(c ? '후보 수정' : '후보 추가', `<form id="cdForm">
+    <div class="field"><label>이름</label><input type="text" name="name" required value="${esc(c ? c.name : '')}" placeholder="예: ○○ 식당"></div>
+    <div class="two">
+      <div class="field"><label>분류</label><select name="category">${Object.keys(CAND_CATS).map(k => `<option value="${k}" ${c && c.category === k ? 'selected' : ''}>${CAND_CATS[k].e} ${CAND_CATS[k].n}</option>`).join('')}</select></div>
+      <div class="field"><label>상태</label><select name="status">${Object.keys(CAND_STATUS).map(k => `<option value="${k}" ${c && c.status === k ? 'selected' : ''}>${CAND_STATUS[k]}</option>`).join('')}</select></div>
+    </div>
+    <div class="two">
+      <div class="field"><label>연결 시간대·날짜</label><input type="text" name="slot" value="${esc(c ? c.slot : '')}" placeholder="예: Day 2 저녁"></div>
+      <div class="field"><label>예상 가격</label><input type="text" name="price" value="${esc(c ? c.price : '')}" placeholder="예: 4인 약 200,000원"></div>
+    </div>
+    <div class="field"><label>특징 · 장단점 메모</label><textarea name="note" placeholder="웨이팅, 위치, 결제, 인원 조건, 대안 등">${esc(c ? c.note : '')}</textarea></div>
+    <button class="btn" type="submit">저장</button>
+    ${c ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
+  </form>`);
+  sheetEl.querySelector('#cdForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const v = {name:fm.name.value.trim(), category:fm.category.value, status:fm.status.value,
+               slot:fm.slot.value.trim(), price:fm.price.value.trim(), note:fm.note.value.trim()};
+    if (c) Object.assign(c, v);
+    else t.candidates.push(Object.assign({id:uid('cd')}, v));
+    save(); closeSheet(); render();
+  });
+  const d = sheetEl.querySelector('#delBtn');
+  if (d) d.onclick = () => { t.candidates = t.candidates.filter(x => x.id !== c.id); save(); closeSheet(); render(); };
+}
+
+/* ---------------- 지출·정산 ---------------- */
+function renderMoney(t){
+  const total = expTotal(t);
+  const pre = kindTotal(t, 'pre'), on = kindTotal(t, 'onsite');
+  const ct = currencyTotals(t);
+  const st = setPlan(t);
+  const curLine = Object.keys(ct).filter(c => c !== 'KRW').map(c => `${curName(t, c)} ${num(ct[c], 2)}`).join(' · ');
+  const krwLine = ct.KRW ? `원화 ${num(ct.KRW)}원` : '';
+  const list = t.expenses
+    .filter(e => S.expFilter === 'all' || e.kind === S.expFilter)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const byDate = {};
+  list.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+  return `
+  <div class="card" style="padding:16px">
+    <div class="tiny" style="font-weight:800;color:#6b7280">총지출 (원화 환산)</div>
+    <div class="convbig" style="margin-top:2px">${won(total)}</div>
+    <div class="tiny muted" style="margin-top:2px">${curLine ? curLine + ' · ' : ''}${krwLine}</div>
+    <div class="sumgrid">
+      <div class="sumcell"><span>사전 지출</span><b>${num(pre)}</b></div>
+      <div class="sumcell"><span>현장 지출</span><b>${num(on)}</b></div>
+      <div class="sumcell"><span>1인 평균 부담</span><b>${won(st.rows.reduce((s, r) => s + r.owed, 0) / Math.max(1, st.rows.length))}</b></div>
+    </div>
+    <div class="toolbar">
+      <button class="chip" data-act="rates">💱 기준환율</button>
+      <button class="chip" data-act="add-exp">+ 지출 추가</button>
+    </div>
+    ${(t.exchangeRates || []).length ? `<div class="tiny muted" style="margin-top:8px">${t.exchangeRates.map(r => `1 ${r.code} = ${num(r.rate, 2)}원${r.baseDate ? ` (${dOnly(r.baseDate)} 기준)` : ''}`).join(' · ')}</div>` : ''}
+  </div>
+
+  <div class="sec-title"><h3>🧾 정산 계산기</h3><span class="n">정산 대상 ${won(st.shared)}</span></div>
+  <div class="card" style="padding:14px">
+    ${st.rows.length ? `
+      ${st.rows.map(r => `<div class="setrow">
+        <span class="grow" style="font-weight:700">${esc(r.name)}</span>
+        <span class="tiny muted">냄 ${num(r.paid)} · 부담 ${num(r.owed)}</span>
+        <span class="${r.net >= 0 ? 'netpos' : 'netneg'}" style="min-width:78px;text-align:right">${r.net >= 0 ? '+' : '−'}${num(Math.abs(r.net))}원</span>
+      </div>`).join('')}
+      ${st.transfers.length ? st.transfers.map(x => `<div class="transfer">
+        <span>💸</span><span class="grow"><b>${esc(personName(t, x.from))}</b> → <b>${esc(personName(t, x.to))}</b></span>
+        <b>${won(x.amount)}</b></div>`).join('')
+        : `<div class="tiny muted" style="margin-top:8px">보낼 돈이 없어요. 정산이 끝난 상태예요.</div>`}
+      <div class="tiny muted" style="margin-top:10px">냄 = 실제 결제, 부담 = 분담 대상으로 나눈 몫. 정산 제외 항목 ${won(st.excluded)}은 계산에서 빠져요.</div>`
+    : `<div class="empty" style="padding:10px">지출에 결제자와 분담 대상을 지정하면<br>누가 누구에게 얼마 보낼지 자동 계산해요.</div>`}
+  </div>
+
+  <div class="chips" style="margin:16px 0 4px">
+    <button class="chip ${S.expFilter === 'all' ? 'on' : ''}" data-act="exp-filter" data-f="all">전체 ${num(total)}</button>
+    <button class="chip ${S.expFilter === 'pre' ? 'on' : ''}" data-act="exp-filter" data-f="pre">사전 ${num(pre)}</button>
+    <button class="chip ${S.expFilter === 'onsite' ? 'on' : ''}" data-act="exp-filter" data-f="onsite">현장 ${num(on)}</button>
+  </div>
+  ${list.length ? Object.keys(byDate).sort().map(d => {
+    const sum = byDate[d].reduce((s, e) => s + e.amountKRW, 0);
+    return `<div class="sec-title"><h3>${dOnly(d)} ${d ? '(' + wd(d) + ')' : ''}</h3><span class="n">${num(sum)}원</span></div>
+    <div class="card" style="padding:4px 14px">${byDate[d].map(e => `
+      <div class="exprow" data-act="edit-exp" data-id="${e.id}">
+        <div class="ic">${catE(e.category)}</div>
+        <div class="grow">
+          <div class="t">${esc(e.item)}</div>
+          <div class="m">
+            <span class="badge ${e.kind}">${e.kind === 'pre' ? '사전' : '현장'}</span>
+            ${e.payer ? ` ${esc(personName(t, e.payer) || '—')} 결제` : ''}${e.method ? ` · ${esc(e.method)}` : ''}
+            ${e.splitWith && e.splitWith.length ? ` · ${e.splitWith.length}인 분담` : ' · 정산 제외'}
+            ${e.note ? ` · ${esc(e.note)}` : ''}
+          </div>
+        </div>
+        <div class="amt">${num(e.amountKRW)}${e.currency !== 'KRW' ? `<small>${e.currency} ${num(e.amount, 2)}</small>` : ''}</div>
+      </div>`).join('')}</div>`;
+  }).join('') : `<div class="card"><div class="empty"><span class="big">🧾</span>지출이 없어요.<br>사전 지출부터 현장 지출까지 기록해 보세요.</div>
+    <button class="btn" data-act="add-exp">+ 지출 추가</button></div>`}`;
+}
+
+/* ---------------- places ---------------- */
+function renderPlaces(){
+  const cities = allCities();
+  if (S.city !== '전체' && !cities.includes(S.city)) S.city = '전체';
+  const inCity = DB.places.filter(p => S.city === '전체' || p.city === S.city);
+  const areaList = [...new Set(inCity.map(p => p.area).filter(Boolean))];
+  if (S.placeArea !== '전체' && !areaList.includes(S.placeArea)) S.placeArea = '전체';
+  const list = inCity
+    .filter(p => S.placeArea === '전체' || p.area === S.placeArea)
+    .filter(p => S.placeFilter === 'all' || p.category === S.placeFilter)
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0) || String(a.name).localeCompare(String(b.name)));
+  const groups = {};
+  list.forEach(p => { const k = p.area || '권역 미지정'; (groups[k] = groups[k] || []).push(p); });
+  view.innerHTML = `
+    <div class="chips" style="margin-bottom:10px">
+      <button class="chip ${S.city === '전체' ? 'on' : ''}" data-act="city" data-city="전체">전체</button>
+      ${cities.map(c => `<button class="chip ${S.city === c ? 'on' : ''}" data-act="city" data-city="${esc(c)}">${esc(c)}</button>`).join('')}
+      <button class="chip" data-act="add-city">+ 지역</button>
+    </div>
+    ${areaList.length ? `<div class="chips" style="margin-bottom:12px">
+      <button class="chip sm ${S.placeArea === '전체' ? 'on' : ''}" data-act="area" data-area="전체">권역 전체</button>
+      ${areaList.map(a => `<button class="chip sm ${S.placeArea === a ? 'on' : ''}" data-act="area" data-area="${esc(a)}">📍 ${esc(a)}</button>`).join('')}
+    </div>` : ''}
+    <div class="seg" style="margin-bottom:14px">
+      <button class="${S.placeFilter === 'all' ? 'on' : ''}" data-act="pfilter" data-f="all">전체</button>
+      <button class="${S.placeFilter === 'food' ? 'on' : ''}" data-act="pfilter" data-f="food">🍽️ 맛집</button>
+      <button class="${S.placeFilter === 'sight' ? 'on' : ''}" data-act="pfilter" data-f="sight">🎡 관광·체험</button>
+      <button class="${S.placeFilter === 'shop' ? 'on' : ''}" data-act="pfilter" data-f="shop">🛍️ 쇼핑·기타</button>
+    </div>
+    ${list.length ? Object.keys(groups).sort((a, b) => a.localeCompare(b)).map(g => `
+      <div class="sec-title"><h3>📍 ${esc(g)}</h3><span class="n">${groups[g].length}곳</span></div>
+      ${groups[g].map(p => `
+      <div class="card placecard" style="margin-bottom:10px">
+        <div class="row" style="align-items:flex-start">
+          <div class="grow">
+            <h4>${PLACE_CATS[p.category].e} ${esc(p.name)} ${p.nameLocal ? `<span class="loc">${esc(p.nameLocal)}</span>` : ''}</h4>
+            <div class="loc" style="margin-top:2px">${esc(p.city || '')}${p.area ? ' · ' + esc(p.area) : ''}${p.visitedDate ? ' · ' + dOnly(p.visitedDate) + ' 방문' : ''}${p.price ? ' · ' + esc(p.price) : ''}</div>
+          </div>
+          <button class="mini" data-act="edit-place" data-id="${p.id}">수정</button>
+        </div>
+        ${p.summary ? `<p>${esc(p.summary)}</p>` : ''}
+        ${p.tip ? `<div class="tipbox">💡 ${esc(p.tip)}</div>` : ''}
+        ${p.access ? `<div class="tiny" style="margin-top:7px;color:#3f4550">📍 <b>이동·위치</b> ${esc(p.access)}</div>` : ''}
+        <div class="row" style="margin-top:9px;gap:8px;flex-wrap:wrap">
+          <div class="stars">${[1,2,3,4,5].map(n => `<button class="${p.rating && n <= p.rating ? 'on' : ''}" data-act="rate" data-id="${p.id}" data-v="${n}">★</button>`).join('')}</div>
+          <button class="pill ${p.revisit === 'up' ? 'up' : ''}" data-act="revisit" data-id="${p.id}" data-v="up">👍 재방문</button>
+          <button class="pill ${p.revisit === 'down' ? 'down' : ''}" data-act="revisit" data-id="${p.id}" data-v="down">👎 글쎄</button>
+          ${p.tripId ? `<span class="pill" data-act="open-trip" data-id="${p.tripId}">✈️ ${esc(tripLabel(p.tripId))}</span>` : ''}
+        </div>
+      </div>`).join('')}`).join('')
+      : `<div class="card"><div class="empty"><span class="big">🗺️</span>${S.city === '전체' ? '아직 등록된 장소가 없어요.' : esc(S.city) + '에 등록된 장소가 없어요.'}<br>맛집·관광·쇼핑 장소를 직접 추가해 보세요.</div>
+        <button class="btn" data-act="add-place">+ 장소 추가</button>
+        <button class="btn ghost" style="margin-top:8px" data-act="data">📥 데이터 불러오기</button></div>`}
+    ${list.length ? `<button class="btn ghost" style="margin-top:4px" data-act="add-place">+ 장소 추가</button>` : ''}`;
+}
+
+/* ---------------- sheet helpers ---------------- */
+function openSheet(title, html){
+  sheetEl.innerHTML = `<div class="sheet"><div class="grab"></div>
+    <div class="sheet-head"><h2>${esc(title)}</h2><button class="x" data-act="close-sheet">✕</button></div>
+    ${html}</div>`;
+  wrapEl.classList.add('on'); overlayEl.classList.add('on');
+  const first = sheetEl.querySelector('input,select,textarea');
+  if (first) setTimeout(() => { try { first.focus({preventScroll:true}); } catch(e){} }, 260);
+}
+function closeSheet(){ wrapEl.classList.remove('on'); overlayEl.classList.remove('on'); sheetEl.innerHTML = ''; }
+function confirmSheet(title, msg, okLabel, onOk, danger){
+  openSheet(title, `<div class="switchnote" style="margin-bottom:14px">${msg}</div>
+    <button class="btn ${danger ? 'danger' : ''}" id="cfOk">${esc(okLabel)}</button>
+    <button class="btn ghost" style="margin-top:8px" data-act="close-sheet">취소</button>`);
+  $('#cfOk').onclick = () => { onOk(); closeSheet(); };
+}
+
+/* ---------------- trip form ---------------- */
+let tmpCompanions = [];
+function companionEditorHTML(list){
+  return `<div class="chips" id="compChips">${list.map((c, i) => `<span class="chip sm">${esc(c.name)} <span class="x" data-act="tmp-comp-del" data-i="${i}">✕</span></span>`).join('') || '<span class="tiny muted">아직 없음</span>'}</div>
+    <div class="inline" style="margin-top:8px">
+      <input type="text" id="compName" placeholder="이름" style="flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fafafd">
+      <select id="compRole" style="width:96px;padding:11px 8px;border:1px solid var(--line);border-radius:12px;background:#fafafd">
+        ${['동행','본인','가족','친구','아이','어르신'].map(r => `<option>${r}</option>`).join('')}
+      </select>
+      <button type="button" class="btn sm" data-act="tmp-comp-add">추가</button>
+    </div>`;
+}
+function tripForm(t){
+  tmpCompanions = t ? t.companions.map(c => ({...c})) : [];
+  openSheet(t ? '여행 수정' : '새 여행', `
+    <form id="tripForm">
+      <div class="field"><label>여행 이름</label><input type="text" name="title" required placeholder="예: ○○ 가족여행" value="${esc(t ? t.title : '')}"></div>
+      <div class="two">
+        <div class="field"><label>도시</label><input type="text" name="city" placeholder="예: 도시 이름" value="${esc(t ? t.city : '')}"></div>
+        <div class="field"><label>국가</label><input type="text" name="country" placeholder="예: 중국" value="${esc(t ? t.country : '')}"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>시작일</label><input type="date" name="startDate" value="${esc(t ? t.startDate : todayStr())}"></div>
+        <div class="field"><label>종료일</label><input type="date" name="endDate" value="${esc(t ? t.endDate : todayStr())}"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>아이콘</label><input type="text" name="emoji" maxlength="4" value="${esc(t ? t.emoji : '✈️')}"></div>
+        <div class="field"><label>통화 · 기준환율</label>
+          <div class="inline"><input type="text" name="curCode" maxlength="3" placeholder="CNY" value="${esc(t && t.exchangeRates[0] ? t.exchangeRates[0].code : '')}" style="width:74px;padding:11px 8px;border:1px solid var(--line);border-radius:12px;background:#fafafd;text-transform:uppercase">
+          <input type="number" name="curRate" step="0.01" placeholder="203" value="${t && t.exchangeRates[0] ? t.exchangeRates[0].rate : ''}" style="flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fafafd">
+          <span class="tiny muted">원</span></div>
+          <div class="hint">지출 입력 때 이 환율로 원화가 자동 계산돼요. 나중에 여행 상세에서도 바꿀 수 있어요.</div>
+        </div>
+      </div>
+      <div class="field"><label>함께 간 일행</label>${companionEditorHTML(tmpCompanions)}</div>
+      <button class="btn" type="submit">${t ? '저장' : '여행 만들기'}</button>
+      ${t ? `<button class="btn danger" type="button" style="margin-top:8px" data-act="del-trip" data-id="${t.id}">이 여행 삭제</button>` : ''}
+    </form>`);
+  sheetEl.querySelector('#tripForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const f = ev.target;
+    const title = f.title.value.trim() || '새 여행';
+    if (t) {
+      t.title = title; t.city = f.city.value.trim(); t.country = f.country.value.trim();
+      t.startDate = f.startDate.value; t.endDate = f.endDate.value || f.startDate.value;
+      t.emoji = (f.emoji.value || '✈️').trim();
+      t.companions = tmpCompanions;
+      const code = (f.curCode.value || '').trim().toUpperCase(), rate = Number(f.curRate.value);
+      if (code && rate > 0) {
+        const ex = t.exchangeRates.find(r => r.code === code);
+        if (ex) { ex.rate = rate; } else { t.exchangeRates.push({code, name:'', rate, baseDate:t.startDate}); }
+      }
+    } else {
+      const nt = {
+        id: uid('trip'), title, city: f.city.value.trim(), country: f.country.value.trim(),
+        startDate: f.startDate.value, endDate: f.endDate.value || f.startDate.value,
+        emoji: (f.emoji.value || '✈️').trim(), companions: tmpCompanions,
+        exchangeRates: [], prep: {flights:[], stays:[], bookings:[], checklist:[]}, timeline: [], expenses: []
+      };
+      const code = (f.curCode.value || '').trim().toUpperCase(), rate = Number(f.curRate.value);
+      if (code && rate > 0) nt.exchangeRates.push({code, name:'', rate, baseDate:nt.startDate});
+      DB.trips.unshift(normalize({trips:[nt]}).trips[0]);
+      S.tripId = DB.trips[0].id; S.sub = 'prep';
+    }
+    save(); closeSheet(); render(); toast('저장했어요');
+  });
+}
+
+/* ---------------- companion ---------------- */
+function companionForm(t, id){
+  const c = id ? t.companions.find(x => x.id === id) : null;
+  openSheet(c ? '일행 수정' : '일행 추가', `
+    <form id="cForm">
+      <div class="field"><label>이름</label><input type="text" name="name" required value="${esc(c ? c.name : '')}" placeholder="예: 이름"></div>
+      <div class="field"><label>구분</label><select name="role">${['동행','본인','가족','친구','아이','어르신'].map(r => `<option ${c && c.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+      <div class="field"><label>메모 (선택)</label><input type="text" name="note" value="${esc(c ? c.note : '')}" placeholder="예: 1/2 정산 · 14년생 조카"></div>
+      <button class="btn" type="submit">저장</button>
+      ${c ? `<button class="btn danger" type="button" style="margin-top:8px" id="cDel">일행 삭제</button>` : ''}
+    </form>`);
+  sheetEl.querySelector('#cForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const f = ev.target;
+    if (c) { c.name = f.name.value.trim(); c.role = f.role.value; c.note = f.note.value.trim(); }
+    else { t.companions.push({id:uid('p'), name:f.name.value.trim(), role:f.role.value, note:f.note.value.trim()}); }
+    save(); closeSheet(); render(); toast('저장했어요');
+  });
+  const del = sheetEl.querySelector('#cDel');
+  if (del) del.onclick = () => {
+    const used = t.expenses.some(e => e.payer === c.id || (e.splitWith || []).includes(c.id));
+    const doDel = () => {
+      t.companions = t.companions.filter(x => x.id !== c.id);
+      t.expenses.forEach(e => { if (e.payer === c.id) e.payer = ''; e.splitWith = (e.splitWith || []).filter(x => x !== c.id); });
+      save(); closeSheet(); render(); toast('삭제했어요');
+    };
+    if (used) confirmSheet('일행 삭제', '이 일행이 결제자·분담 대상으로 들어간 지출이 있어요. 삭제하면 그 지출에서 빠지고 정산이 다시 계산됩니다.', '삭제', doDel, true);
+    else doDel();
+  };
+}
+
+/* ---------------- prep forms ---------------- */
+function flightForm(t, id){
+  const f = id ? t.prep.flights.find(x => x.id === id) : null;
+  openSheet(f ? '항공편 수정' : '항공편 추가', `<form id="flForm">
+    <div class="two"><div class="field"><label>편명</label><input type="text" name="no" value="${esc(f ? f.no : '')}" placeholder="편명"></div>
+      <div class="field"><label>날짜</label><input type="date" name="date" value="${esc(f ? f.date : t.startDate)}"></div></div>
+    <div class="two"><div class="field"><label>출발지</label><input type="text" name="dep" value="${esc(f ? f.dep : '')}" placeholder="인천 T2"></div>
+      <div class="field"><label>출발 시간</label><input type="text" name="depTime" value="${esc(f ? f.depTime : '')}" placeholder="11:10"></div></div>
+    <div class="two"><div class="field"><label>도착지</label><input type="text" name="arr" value="${esc(f ? f.arr : '')}" placeholder="푸동 T1"></div>
+      <div class="field"><label>도착 시간</label><input type="text" name="arrTime" value="${esc(f ? f.arrTime : '')}" placeholder="12:25"></div></div>
+    <div class="three"><div class="field"><label>터미널</label><input type="text" name="terminal" value="${esc(f ? f.terminal : '')}"></div>
+      <div class="field"><label>좌석</label><input type="text" name="seat" value="${esc(f ? f.seat : '')}"></div>
+      <div class="field"><label>예약번호</label><input type="text" name="ref" value="${esc(f ? f.ref : '')}"></div></div>
+    <div class="field"><label>메모</label><textarea name="note">${esc(f ? f.note : '')}</textarea></div>
+    <button class="btn" type="submit">저장</button>
+    ${f ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
+  </form>`);
+  sheetEl.querySelector('#flForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const v = {no:fm.no.value.trim(), date:fm.date.value, dep:fm.dep.value.trim(), depTime:fm.depTime.value.trim(),
+               arr:fm.arr.value.trim(), arrTime:fm.arrTime.value.trim(), terminal:fm.terminal.value.trim(),
+               seat:fm.seat.value.trim(), ref:fm.ref.value.trim(), note:fm.note.value.trim()};
+    if (f) Object.assign(f, v); else t.prep.flights.push(Object.assign({id:uid('f')}, v));
+    save(); closeSheet(); render();
+  });
+  const d = sheetEl.querySelector('#delBtn');
+  if (d) d.onclick = () => { t.prep.flights = t.prep.flights.filter(x => x.id !== f.id); save(); closeSheet(); render(); };
+}
+function stayForm(t, id){
+  const s = id ? t.prep.stays.find(x => x.id === id) : null;
+  openSheet(s ? '숙소 수정' : '숙소 추가', `<form id="stForm">
+    <div class="field"><label>숙소 이름</label><input type="text" name="name" required value="${esc(s ? s.name : '')}"></div>
+    <div class="two"><div class="field"><label>체크인</label><input type="date" name="checkIn" value="${esc(s ? s.checkIn : t.startDate)}"></div>
+      <div class="field"><label>체크아웃</label><input type="date" name="checkOut" value="${esc(s ? s.checkOut : t.endDate)}"></div></div>
+    <div class="field"><label>주소 · 예약번호</label>
+      <div class="inline"><input type="text" name="address" value="${esc(s ? s.address : '')}" placeholder="주소" style="flex:1;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fafafd">
+      <input type="text" name="ref" value="${esc(s ? s.ref : '')}" placeholder="예약번호" style="width:120px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fafafd"></div></div>
+    <div class="field"><label>객실</label><input type="text" name="room" value="${esc(s ? s.room : '')}" placeholder="예: 패밀리 스위트 1516호 + 옆방"></div>
+    <div class="field"><label>메모</label><textarea name="note">${esc(s ? s.note : '')}</textarea></div>
+    <button class="btn" type="submit">저장</button>
+    ${s ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
+  </form>`);
+  sheetEl.querySelector('#stForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const v = {name:fm.name.value.trim(), checkIn:fm.checkIn.value, checkOut:fm.checkOut.value,
+               room:fm.room.value.trim(), address:fm.address.value.trim(), ref:fm.ref.value.trim(),
+               note:fm.note.value.trim(), nights:nights(fm.checkIn.value, fm.checkOut.value)};
+    if (s) Object.assign(s, v); else t.prep.stays.push(Object.assign({id:uid('s')}, v));
+    save(); closeSheet(); render();
+  });
+  const d = sheetEl.querySelector('#delBtn');
+  if (d) d.onclick = () => { t.prep.stays = t.prep.stays.filter(x => x.id !== s.id); save(); closeSheet(); render(); };
+}
+function bookingForm(t, id){
+  const b = id ? t.prep.bookings.find(x => x.id === id) : null;
+  openSheet(b ? '예약 수정' : '예약·메모 추가', `<form id="bkForm">
+    <div class="field"><label>항목</label><input type="text" name="label" required value="${esc(b ? b.label : '')}" placeholder="예: 입장권 4인"></div>
+    <div class="field"><label>예약번호 · 링크</label><input type="text" name="ref" value="${esc(b ? b.ref : '')}"></div>
+    <div class="field"><label>메모</label><textarea name="note">${esc(b ? b.note : '')}</textarea></div>
+    <button class="btn" type="submit">저장</button>
+    ${b ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
+  </form>`);
+  sheetEl.querySelector('#bkForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const v = {label:fm.label.value.trim(), ref:fm.ref.value.trim(), note:fm.note.value.trim()};
+    if (b) Object.assign(b, v); else t.prep.bookings.push(Object.assign({id:uid('bk')}, v));
+    save(); closeSheet(); render();
+  });
+  const d = sheetEl.querySelector('#delBtn');
+  if (d) d.onclick = () => { t.prep.bookings = t.prep.bookings.filter(x => x.id !== b.id); save(); closeSheet(); render(); };
+}
+function checkForm(t){
+  openSheet('준비 항목 추가', `<form id="ckForm">
+    <div class="field"><label>내용</label><input type="text" name="text" required placeholder="예: 조카 휠체어 위탁·WCHR 신청"></div>
+    <div class="field"><label>구분</label><select name="group"><option>준비물</option><option>예약</option><option>당일</option></select></div>
+    <button class="btn" type="submit">추가</button></form>`);
+  sheetEl.querySelector('#ckForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    t.prep.checklist.push({id:uid('c'), text:fm.text.value.trim(), group:fm.group.value, done:false, note:''});
+    save(); closeSheet(); render();
+  });
+}
+
+/* ---------------- timeline form ---------------- */
+function tlForm(t, id){
+  const x = id ? t.timeline.find(v => v.id === id) : null;
+  const dayOpts = Array.from({length: Math.max(1, nights(t.startDate, t.endDate) + 1)}, (_, i) => i + 1);
+  let tmpMode = x ? (x.mode || '') : '';
+  openSheet(x ? '일정 수정' : '일정 추가', `<form id="tlForm">
+    <div class="three">
+      <div class="field"><label>Day</label><select name="day">${dayOpts.map(d => `<option value="${d}" ${x && Number(x.day) === d ? 'selected' : ''}>Day ${d}</option>`).join('')}</select></div>
+      <div class="field"><label>시간</label><input type="text" name="time" value="${esc(x ? x.time : '')}" placeholder="14:30"></div>
+      <div class="field"><label>상태</label><select name="status">${Object.keys(STATUS).map(k => `<option value="${k}" ${x && x.status === k ? 'selected' : ''}>${STATUS[k]}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label>제목</label><input type="text" name="title" required value="${esc(x ? x.title : '')}" placeholder="예: 저녁 식사"></div>
+    <div class="field"><label>권역 · 동네</label><input type="text" name="area" value="${esc(x ? x.area : '')}" placeholder="예: 시내 / 공항권 / 리조트권"></div>
+    <div class="field"><label>계획</label><textarea name="plannedText" placeholder="원래 계획">${esc(x ? x.plannedText : '')}</textarea></div>
+    <div class="field"><label>실제 (현장 변경 포함)</label><textarea name="actualText" placeholder="실제로 어떻게 됐는지">${esc(x ? x.actualText : '')}</textarea></div>
+    <div class="field"><label>플랜 B (대안)</label><textarea name="planB" placeholder="비가 오거나 대기 2시간 이상일 때 갈 곳·동선">${esc(x ? x.planB : '')}</textarea></div>
+    <div class="field"><label>이동 수단</label>
+      <div class="chips" id="modeChips">
+        ${MODES.map(([k, n]) => `<button type="button" class="chip sm ${tmpMode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}
+        <button type="button" class="chip sm ${!tmpMode ? 'on' : ''}" data-mode="">없음</button>
+      </div>
+    </div>
+    <div class="two">
+      <div class="field"><label>소요시간 · 거리</label><input type="text" name="duration" value="${esc(x ? x.duration : '')}" placeholder="예: 약 25분 · 12km"></div>
+      <div class="field"><label>메모</label><input type="text" name="note" value="${esc(x ? x.note : '')}" placeholder="현장 메모"></div>
+    </div>
+    <div class="field"><label>이동 방법·동선 메모</label><input type="text" name="transitNote" value="${esc(x ? x.transitNote : '')}" placeholder="예: 디디 7인승 2대 / 8호선→11호선 환승"></div>
+    <button class="btn" type="submit">저장</button>
+    ${x ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
+  </form>`);
+  sheetEl.querySelectorAll('#modeChips [data-mode]').forEach(b => b.onclick = () => {
+    tmpMode = b.dataset.mode;
+    sheetEl.querySelectorAll('#modeChips [data-mode]').forEach(x2 => x2.classList.toggle('on', x2.dataset.mode === tmpMode));
+  });
+  sheetEl.querySelector('#tlForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const v = {day:Number(fm.day.value) || 1, time:fm.time.value.trim(), title:fm.title.value.trim(),
+               plannedText:fm.plannedText.value.trim(), actualText:fm.actualText.value.trim(),
+               status:fm.status.value, note:fm.note.value.trim(), planB:fm.planB.value.trim(),
+               area:fm.area.value.trim(), mode:tmpMode, duration:fm.duration.value.trim(),
+               transitNote:fm.transitNote.value.trim(),
+               date: new Date(new Date(t.startDate + 'T00:00:00').getTime() + (Number(fm.day.value) - 1) * 86400000).toISOString().slice(0, 10)};
+    if (x) Object.assign(x, v); else t.timeline.push(Object.assign({id:uid('tl')}, v));
+    save(); closeSheet(); render();
+  });
+  const d = sheetEl.querySelector('#delBtn');
+  if (d) d.onclick = () => { t.timeline = t.timeline.filter(v => v.id !== x.id); save(); closeSheet(); render(); };
+}
+
+/* ---------------- expense form ---------------- */
+function expForm(t, id){
+  const e = id ? t.expenses.find(v => v.id === id) : null;
+  const curs = ['KRW', ...(t.exchangeRates || []).map(r => r.code)];
+  const cur = e ? e.currency : 'KRW';
+  const rate = e ? e.rate : 1;
+  openSheet(e ? '지출 수정' : '지출 추가', `<form id="exForm">
+    <div class="two">
+      <div class="field"><label>날짜</label><input type="date" name="date" value="${esc(e ? e.date : (t.startDate || todayStr()))}"></div>
+      <div class="field"><label>구분</label>
+        <select name="kind"><option value="pre" ${e && e.kind === 'pre' ? 'selected' : ''}>사전 지출</option>
+        <option value="onsite" ${!e || e.kind === 'onsite' ? 'selected' : ''}>현장 지출</option></select></div>
+    </div>
+    <div class="field"><label>항목</label><input type="text" name="item" required value="${esc(e ? e.item : '')}" placeholder="예: 저녁 식사"></div>
+    <div class="field"><label>분류</label><select name="category">${CATS.map(c => `<option value="${c.k}" ${e && e.category === c.k ? 'selected' : ''}>${c.e} ${c.n}</option>`).join('')}</select></div>
+    <div class="three">
+      <div class="field"><label>통화</label><select name="currency" id="exCur">${curs.map(c => `<option value="${c}" ${cur === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>금액</label><input type="number" name="amount" id="exAmount" step="0.01" value="${e ? e.amount : ''}" placeholder="0"></div>
+      <div class="field"><label>환율</label><input type="number" name="rate" id="exRate" step="0.01" value="${e ? e.rate : rate}"></div>
+    </div>
+    <div class="field"><label>원화 환산</label><input type="number" name="amountKRW" id="exKRW" step="1" value="${e ? e.amountKRW : ''}" placeholder="자동 계산">
+      <div class="hint" id="exHint">외화 금액 × 환율로 자동 계산됩니다. 직접 고칠 수도 있어요.</div></div>
+    <div class="ratebox" id="exConv">0원</div>
+    <div class="field"><label>결제수단</label><select name="method">
+      ${['', '알리페이(더모아)', '알리페이(인피니트)', '유니온페이', '신용카드', '현금', '메이투안', '기타'].map(m => `<option value="${m}" ${e && e.method === m ? 'selected' : ''}>${m || '— 선택 —'}</option>`).join('')}
+    </select></div>
+    <div class="two" style="margin-top:12px">
+      <div class="field"><label>결제자</label><select name="payer"><option value="">— 없음 —</option>${t.companions.map(c => `<option value="${c.id}" ${e && e.payer === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>정산에서 제외</label><div class="chk" style="height:44px"><input type="checkbox" id="exNoSplit" ${e && (!e.splitWith || !e.splitWith.length) ? 'checked' : ''}><span class="tiny">분담 없음</span></div></div>
+    </div>
+    <div class="field"><label>분담 대상</label>
+      <div class="chips" id="splitChips">
+        ${t.companions.map(c => `<label class="chk" style="padding:7px 10px"><input type="checkbox" name="split" value="${c.id}" ${(!e || (e.splitWith || []).includes(c.id)) ? 'checked' : ''}><span>${esc(c.name)}</span></label>`).join('') || '<span class="tiny muted">먼저 일행을 추가하세요.</span>'}
+      </div>
+      <div class="toolbar"><button type="button" class="chip sm" data-act="split-all">전체</button><button type="button" class="chip sm" data-act="split-none">해제</button></div>
+    </div>
+    <div class="field"><label>메모</label><input type="text" name="note" value="${esc(e ? e.note : '')}" placeholder="예: 4인 · 카드 결제"></div>
+    <button class="btn" type="submit">저장</button>
+    ${e ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
+  </form>`);
+
+  const amountEl = sheetEl.querySelector('#exAmount'), rateEl = sheetEl.querySelector('#exRate'),
+        krwEl = sheetEl.querySelector('#exKRW'), curEl = sheetEl.querySelector('#exCur'),
+        convEl = sheetEl.querySelector('#exConv'), hintEl = sheetEl.querySelector('#exHint'),
+        nsp = sheetEl.querySelector('#exNoSplit');
+  let manual = !!e;
+  const recalc = () => {
+    const c = curEl.value, a = Number(amountEl.value) || 0;
+    const r = c === 'KRW' ? 1 : (Number(rateEl.value) || 1);
+    if (!manual) krwEl.value = Math.round(a * r);
+    const krw = Number(krwEl.value) || 0;
+    convEl.textContent = c === 'KRW' ? `${num(krw)}원` : `${c} ${num(a, 2)} × ${num(r, 2)} = ${num(krw)}원`;
+    hintEl.textContent = c === 'KRW' ? '원화 지출은 금액 그대로 저장됩니다.' : '외화 금액 × 환율로 자동 계산됩니다. 직접 고칠 수도 있어요.';
+    rateEl.disabled = c === 'KRW';
+    rateEl.style.opacity = c === 'KRW' ? .5 : 1;
+    if (c === 'KRW') rateEl.value = 1;
+  };
+  amountEl.addEventListener('input', () => { manual = false; recalc(); });
+  rateEl.addEventListener('input', () => { manual = false; recalc(); });
+  krwEl.addEventListener('input', () => { manual = true; recalc(); });
+  curEl.addEventListener('change', () => {
+    const c = curEl.value; manual = false;
+    rateEl.value = c === 'KRW' ? 1 : rateOf(t, c);
+    recalc();
+  });
+  nsp.addEventListener('change', () => { sheetEl.querySelector('#splitChips').style.opacity = nsp.checked ? .45 : 1; });
+  sheetEl.querySelector('[data-act="split-all"]').onclick = () => sheetEl.querySelectorAll('input[name=split]').forEach(x => x.checked = true);
+  sheetEl.querySelector('[data-act="split-none"]').onclick = () => sheetEl.querySelectorAll('input[name=split]').forEach(x => x.checked = false);
+  recalc();
+
+  sheetEl.querySelector('#exForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const split = nsp.checked ? [] : [...fm.querySelectorAll('input[name=split]:checked')].map(x => x.value);
+    const v = {
+      date:fm.date.value, item:fm.item.value.trim(), category:fm.category.value, kind:fm.kind.value,
+      currency:fm.currency.value, amount:Number(fm.amount.value) || 0,
+      rate:fm.currency.value === 'KRW' ? 1 : (Number(fm.rate.value) || 1),
+      amountKRW:Number(fm.amountKRW.value) || 0, payer:fm.payer.value, splitWith:split, note:fm.note.value.trim(), method:fm.method.value
+    };
+    if (e) Object.assign(e, v); else t.expenses.push(Object.assign({id:uid('e')}, v));
+    save(); closeSheet(); render(); toast('지출을 저장했어요');
+  });
+  const d = sheetEl.querySelector('#delBtn');
+  if (d) d.onclick = () => { t.expenses = t.expenses.filter(v => v.id !== e.id); save(); closeSheet(); render(); };
+}
+
+/* ---------------- exchange rates ---------------- */
+function ratesSheet(t){
+  openSheet('기준환율', `
+    <div class="switchnote" style="margin-bottom:12px">통화별 기준환율을 정해 두면, 지출을 넣을 때 원화로 자동 환산돼요. 여행마다 따로 저장됩니다.</div>
+    ${(t.exchangeRates || []).map((r, i) => `
+      <div class="card" style="padding:12px;margin-bottom:8px">
+        <div class="row"><b>${esc(r.code)}</b><span class="tiny muted grow">${esc(r.name || '')}${r.baseDate ? ' · ' + dOnly(r.baseDate) : ''}</span>
+        <button class="mini" data-act="del-rate" data-code="${esc(r.code)}">삭제</button></div>
+        <div class="inline" style="margin-top:8px">
+          <span class="tiny muted">1 ${esc(r.code)} =</span>
+          <input type="number" step="0.01" value="${r.rate}" data-act="rate-val" data-code="${esc(r.code)}" style="width:110px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fafafd">
+          <span class="tiny muted">원</span>
+          <input type="date" value="${esc(r.baseDate || '')}" data-act="rate-date" data-code="${esc(r.code)}" style="margin-left:auto;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fafafd;font-size:13px">
+        </div>
+      </div>`).join('') || `<div class="empty" style="padding:8px">등록된 외화가 없어요.</div>`}
+    <form id="rForm" style="margin-top:10px">
+      <div class="inline">
+        <input type="text" name="code" maxlength="3" placeholder="CNY" required style="width:80px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafafd;text-transform:uppercase">
+        <input type="text" name="name" placeholder="위안" style="width:80px;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafafd">
+        <input type="number" name="rate" step="0.01" placeholder="203" required style="flex:1;padding:11px 10px;border:1px solid var(--line);border-radius:12px;background:#fafafd">
+        <button class="btn sm" type="submit">추가</button>
+      </div>
+    </form>`);
+  sheetEl.querySelector('#rForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const code = fm.code.value.trim().toUpperCase(), rate = Number(fm.rate.value);
+    if (!code || !(rate > 0)) return;
+    const ex = t.exchangeRates.find(r => r.code === code);
+    if (ex) { ex.rate = rate; ex.name = fm.name.value.trim() || ex.name; }
+    else t.exchangeRates.push({code, name:fm.name.value.trim(), rate, baseDate:t.startDate});
+    save(); ratesSheet(t); render();
+  });
+}
+
+/* ---------------- place form ---------------- */
+let tmpRating = null, tmpRevisit = null;
+function placeForm(id){
+  const p = id ? DB.places.find(x => x.id === id) : null;
+  tmpRating = p ? p.rating : null; tmpRevisit = p ? p.revisit : null;
+  const cities = allCities();
+  openSheet(p ? '장소 수정' : '장소 추가', `<form id="plForm">
+    <div class="two">
+      <div class="field"><label>지역</label><input type="text" name="city" list="cityList" value="${esc(p ? p.city : (S.city !== '전체' ? S.city : ''))}" placeholder="예: 도시 이름" required>
+</div>
+      <div class="field"><label>분류</label><select name="category">${Object.keys(PLACE_CATS).map(k => `<option value="${k}" ${p && p.category === k ? 'selected' : ''}>${PLACE_CATS[k].e} ${PLACE_CATS[k].n}</option>`).join('')}</select></div>
+    </div>
+    <datalist id="cityList">${cities.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="two">
+      <div class="field"><label>이름</label><input type="text" name="name" required value="${esc(p ? p.name : '')}" placeholder="예: ○○ 식당"></div>
+      <div class="field"><label>현지 이름 (선택)</label><input type="text" name="nameLocal" value="${esc(p ? p.nameLocal : '')}" placeholder="예: 很久以前羊肉串"></div>
+    </div>
+    <div class="field"><label>한줄평</label><input type="text" name="summary" value="${esc(p ? p.summary : '')}" placeholder="한 줄로 남기는 기억"></div>
+    <div class="field"><label>꿀팁 (웨이팅·결제·메뉴)</label><textarea name="tip">${esc(p ? p.tip : '')}</textarea></div>
+    <div class="two">
+      <div class="field"><label>가격 메모</label><input type="text" name="price" value="${esc(p ? p.price : '')}" placeholder="예: 1인 20,000원"></div>
+      <div class="field"><label>방문한 여행</label><select name="tripId"><option value="">— 없음 —</option>${DB.trips.map(t => `<option value="${t.id}" ${p && p.tripId === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select></div>
+    </div>
+    <div class="field"><label>세부 권역</label><input type="text" name="area" value="${esc(p ? p.area : '')}" placeholder="예: 시내 중심"></div>
+    <div class="field"><label>이동·위치 메모</label><input type="text" name="access" value="${esc(p ? p.access : '')}" placeholder="예: ○○몰 1층 · 지하철 도보 5분"></div>
+    <div class="field"><label>별점 · 재방문</label>
+      <div class="row" style="gap:10px"><div class="stars" id="starPick">${[1,2,3,4,5].map(n => `<button type="button" class="${tmpRating && n <= tmpRating ? 'on' : ''}" data-star="${n}">★</button>`).join('')}</div>
+      <div class="chips"><button type="button" class="chip sm ${tmpRevisit === 'up' ? 'on' : ''}" data-rev="up">👍</button><button type="button" class="chip sm ${tmpRevisit === 'down' ? 'on' : ''}" data-rev="down">👎</button></div></div>
+    </div>
+    <button class="btn" type="submit">저장</button>
+    ${p ? `<button class="btn danger" type="button" style="margin-top:8px" id="delBtn">삭제</button>` : ''}
+  </form>`);
+  sheetEl.querySelectorAll('#starPick button').forEach(b => b.onclick = () => {
+    const v = Number(b.dataset.star);
+    tmpRating = (tmpRating === v) ? null : v;
+    sheetEl.querySelectorAll('#starPick button').forEach(x => x.classList.toggle('on', tmpRating && Number(x.dataset.star) <= tmpRating));
+  });
+  sheetEl.querySelectorAll('[data-rev]').forEach(b => b.onclick = () => {
+    tmpRevisit = (tmpRevisit === b.dataset.rev) ? null : b.dataset.rev;
+    sheetEl.querySelectorAll('[data-rev]').forEach(x => x.classList.toggle('on', x.dataset.rev === tmpRevisit));
+  });
+  sheetEl.querySelector('#plForm').addEventListener('submit', ev => {
+    ev.preventDefault(); const fm = ev.target;
+    const v = {city:fm.city.value.trim(), name:fm.name.value.trim(), nameLocal:fm.nameLocal.value.trim(),
+      category:fm.category.value, summary:fm.summary.value.trim(), tip:fm.tip.value.trim(),
+      price:fm.price.value.trim(), tripId:fm.tripId.value, rating:tmpRating, revisit:tmpRevisit,
+      area:fm.area.value.trim(), access:fm.access.value.trim()};
+    if (p) {
+      Object.assign(p, v);
+      if (v.tripId) { const tp = trip(v.tripId); p.visitedDate = p.visitedDate || (tp ? tp.startDate : ''); }
+    } else {
+      const tp = v.tripId ? trip(v.tripId) : null;
+      DB.places.push(normalize({places:[Object.assign({id:uid('pl'), address:'', visitedDate: tp ? tp.startDate : ''}, v)]}).places[0]);
+    }
+    save(); closeSheet(); render(); toast('장소를 저장했어요');
+  });
+  const d = sheetEl.querySelector('#delBtn');
+  if (d) d.onclick = () => { DB.places = DB.places.filter(x => x.id !== p.id); save(); closeSheet(); render(); };
+}
+
+/* ---------------- data management ---------------- */
+function dataSheet(){
+  openSheet('데이터 관리', `
+    <div class="switchnote">이 앱은 개인 기록을 <b>이 폰의 저장 공간(localStorage)</b>에만 보관합니다. 서버로 나가지 않아요.<br>
+    기기를 바꾸거나 기록을 옮길 때는 백업 파일을 쓰세요.</div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      <button class="btn" data-act="import">📥 JSON 불러오기</button>
+      <button class="btn ghost" data-act="export">💾 전체 백업 내보내기</button>
+      <button class="btn danger" data-act="reset">🗑️ 모든 데이터 지우기</button>
+    </div>
+    <div class="hr"></div>
+    <div class="kv"><span class="k">여행</span><span class="v">${DB.trips.length}개 · 일정 ${DB.trips.reduce((s,t)=>s+t.timeline.length,0)}건 · 지출 ${DB.trips.reduce((s,t)=>s+t.expenses.length,0)}건</span></div>
+    <div class="kv"><span class="k">장소</span><span class="v">${DB.places.length}곳</span></div>
+    <div class="kv"><span class="k">저장 키</span><span class="v">${STORE_KEY}</span></div>
+    <div class="kv"><span class="k">마지막 저장</span><span class="v">${DB.updatedAt ? new Date(DB.updatedAt).toLocaleString('ko-KR') : '—'}</span></div>`);
+}
+function importSheet(data){
+  const nT = arr(data.trips).length, nP = arr(data.places).length;
+  openSheet('데이터 불러오기', `
+    <div class="switchnote">파일에서 여행 <b>${nT}개</b>, 장소 <b>${nP}곳</b>을 찾았어요.<br>기존 기록과 합칠지, 통째로 바꿀지 골라 주세요.</div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      <button class="btn" id="mMerge">➕ 기존 기록과 병합</button>
+      <button class="btn ghost" id="mReplace">♻️ 덮어쓰기 (기존 기록 교체)</button>
+      <button class="btn ghost" data-act="close-sheet">취소</button>
+    </div>
+    <div class="tiny muted" style="margin-top:12px">병합은 같은 id의 여행·장소를 유지하고, 그 안의 항목은 id 기준으로 빠진 것만 더해요.</div>`);
+  sheetEl.querySelector('#mMerge').onclick = () => { doImport(data, 'merge'); };
+  sheetEl.querySelector('#mReplace').onclick = () => {
+    confirmSheet('덮어쓰기', '지금 폰에 있는 기록이 모두 지워지고 파일 내용으로 바뀝니다. 백업하지 않았다면 먼저 백업하세요.', '덮어쓰기', () => doImport(data, 'replace'), true);
+  };
+}
+function doImport(data, mode){
+  const nd = normalize(data);
+  if (mode === 'replace') {
+    DB = nd;
+  } else {
+    nd.trips.forEach(t => {
+      const cur = DB.trips.find(x => x.id === t.id);
+      if (!cur) { DB.trips.push(t); return; }
+      // 같은 여행: 비어 있는 항목만 채우고, 하위 배열은 id 기준으로 추가
+      ['flights','stays','bookings','checklist'].forEach(k => {
+        arr(t.prep[k]).forEach(item => { if (!arr(cur.prep[k]).some(x => x.id === item.id)) cur.prep[k].push(item); });
+      });
+      arr(t.timeline).forEach(item => { if (!arr(cur.timeline).some(x => x.id === item.id)) cur.timeline.push(item); });
+      arr(t.expenses).forEach(item => { if (!arr(cur.expenses).some(x => x.id === item.id)) cur.expenses.push(item); });
+      arr(t.exchangeRates).forEach(r => { if (!arr(cur.exchangeRates).some(x => x.code === r.code)) cur.exchangeRates.push(r); });
+      arr(t.companions).forEach(p => { if (!arr(cur.companions).some(x => x.id === p.id)) cur.companions.push(p); });
+    });
+    nd.places.forEach(p => { if (!DB.places.some(x => x.id === p.id)) DB.places.push(p); });
+    nd.cities.forEach(c => { if (!DB.cities.includes(c)) DB.cities.push(c); });
+  }
+  save(); closeSheet(); S.tab = 'trips'; S.tripId = null; render();
+  toast(mode === 'replace' ? '파일로 덮어썼어요' : '기록을 병합했어요');
+}
+function exportData(){
+  const name = `my-trip-archive-${todayStr().replace(/-/g,'')}.json`;
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('백업 파일을 내보냈어요');
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  renderHeader();
+  if (S.tab === 'trips') { S.tripId && curTrip() ? renderTripDetail() : renderTrips(); }
+  else renderPlaces();
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  const t = curTrip();
+  switch (act) {
+    case 'noop': break;
+    case 'tab': S.tab = el.dataset.tab; if (S.tab === 'trips') S.tripId = null; render(); break;
+    case 'back': S.tripId = null; S.sub = 'prep'; render(); break;
+    case 'close-sheet': closeSheet(); break;
+    case 'data': dataSheet(); break;
+    case 'import': $('#fileInput').click(); break;
+    case 'export': exportData(); break;
+    case 'reset': confirmSheet('모든 데이터 지우기', '이 폰에 저장된 여행·장소 기록이 모두 사라집니다. 되돌릴 수 없어요. 백업 파일이 있으면 나중에 다시 불러올 수 있습니다.', '모두 지우기', () => {
+        localStorage.removeItem(STORE_KEY); DB = emptyDB(); save(); S.tripId = null; render();
+      }, true); break;
+    case 'add-trip': tripForm(null); break;
+    case 'edit-trip': tripForm(trip(id)); break;
+    case 'del-trip': confirmSheet('여행 삭제', '이 여행의 준비·일정·지출 기록이 함께 삭제됩니다.', '삭제', () => {
+        DB.trips = DB.trips.filter(x => x.id !== id); DB.places.forEach(p => { if (p.tripId === id) p.tripId = ''; });
+        S.tripId = null; save(); render();
+      }, true); break;
+    case 'open-trip': S.tab = 'trips'; S.tripId = id; S.sub = 'prep'; S.day = 'all'; render(); break;
+    case 'sub': S.sub = el.dataset.sub; render(); break;
+    case 'day': S.day = el.dataset.day; render(); break;
+    case 'exp-filter': S.expFilter = el.dataset.f; render(); break;
+    case 'add-companion': companionForm(t); break;
+    case 'edit-companion': companionForm(t, id); break;
+    case 'add-flight': flightForm(t); break;
+    case 'edit-flight': flightForm(t, id); break;
+    case 'add-stay': stayForm(t); break;
+    case 'edit-stay': stayForm(t, id); break;
+    case 'add-booking': bookingForm(t); break;
+    case 'edit-booking': bookingForm(t, id); break;
+    case 'add-check': checkForm(t); break;
+    case 'toggle-check': {
+      const c = t.prep.checklist.find(x => x.id === id); if (c) { c.done = !c.done; save(); render(); } break;
+    }
+    case 'add-tl': tlForm(t); break;
+    case 'edit-tl': tlForm(t, id); break;
+    case 'del-tl': confirmSheet('일정 삭제', '이 일정을 삭제할까요?', '삭제', () => {
+        t.timeline = t.timeline.filter(x => x.id !== id); save(); render(); }, true); break;
+    case 'add-exp': expForm(t); break;
+    case 'edit-exp': expForm(t, id); break;
+    case 'rates': ratesSheet(t); break;
+    case 'del-rate': {
+      const code = el.dataset.code;
+      confirmSheet('환율 삭제', code + ' 환율을 삭제할까요? 이미 저장된 지출의 원화 금액은 그대로 남습니다.', '삭제', () => {
+        t.exchangeRates = t.exchangeRates.filter(r => r.code !== code); save(); ratesSheet(t); render(); }, true); break;
+    }
+    case 'tmp-comp-add': {
+      const nameEl = sheetEl.querySelector('#compName'), roleEl = sheetEl.querySelector('#compRole');
+      const nm = (nameEl.value || '').trim();
+      if (!nm) return;
+      tmpCompanions.push({id:uid('p'), name:nm, role:roleEl.value, note:''});
+      nameEl.value = '';
+      const holder = sheetEl.querySelector('#compChips');
+      holder.innerHTML = tmpCompanions.map((c, i) => `<span class="chip sm">${esc(c.name)} <span class="x" data-act="tmp-comp-del" data-i="${i}">✕</span></span>`).join('');
+      nameEl.focus(); break;
+    }
+    case 'tmp-comp-del': {
+      const i = Number(el.dataset.i);
+      tmpCompanions.splice(i, 1);
+      const holder = sheetEl.querySelector('#compChips');
+      holder.innerHTML = tmpCompanions.map((c, j) => `<span class="chip sm">${esc(c.name)} <span class="x" data-act="tmp-comp-del" data-i="${j}">✕</span></span>`).join('') || '<span class="tiny muted">아직 없음</span>';
+      break;
+    }
+    case 'add-city': {
+      openSheet('지역 추가', `<form id="cityForm"><div class="field"><label>지역 이름</label>
+        <input type="text" name="city" required placeholder="예: 홍콩"></div>
+        <button class="btn" type="submit">추가</button></form>`);
+      sheetEl.querySelector('#cityForm').addEventListener('submit', e => {
+        e.preventDefault(); const v = e.target.city.value.trim();
+        if (v && !DB.cities.includes(v)) DB.cities.push(v);
+        save(); closeSheet(); S.city = v || S.city; render();
+      });
+      break;
+    }
+    case 'city': S.city = el.dataset.city; S.placeArea = '전체'; render(); break;
+    case 'area': S.placeArea = el.dataset.area; render(); break;
+    case 'pfilter': S.placeFilter = el.dataset.f; render(); break;
+    case 'planb': {
+      const it = t.timeline.find(x => x.id === id);
+      if (it && it.planB) { it.actualText = it.planB; it.status = 'changed'; save(); render(); toast('플랜 B로 전환했어요'); }
+      break;
+    }
+    case 'add-cand': candForm(t); break;
+    case 'edit-cand': candForm(t, id); break;
+    case 'cand-status': {
+      const c = (t.candidates || []).find(x => x.id === id);
+      if (c) { c.status = el.dataset.v; save(); render(); }
+      break;
+    }
+    case 'cand-to-place': {
+      const c = (t.candidates || []).find(x => x.id === id);
+      if (!c) break;
+      const cat = (c.category === 'restaurant' || c.category === 'cafe') ? 'food' : 'sight';
+      DB.places.push(normalize({places:[{id:uid('pl'), city:t.city, name:c.name, category:cat,
+        summary:c.price, tip:c.note, tripId:t.id, visitedDate:t.startDate, area:'', access:''}]}).places[0]);
+      save(); toast('지역 모아보기에 추가했어요');
+      break;
+    }
+    case 'add-place': placeForm(null); break;
+    case 'edit-place': placeForm(id); break;
+    case 'rate': {
+      const p = DB.places.find(x => x.id === id);
+      if (p) { const v = Number(el.dataset.v); p.rating = (p.rating === v) ? null : v; save(); render(); }
+      break;
+    }
+    case 'revisit': {
+      const p = DB.places.find(x => x.id === id);
+      if (p) { const v = el.dataset.v; p.revisit = (p.revisit === v) ? null : v; save(); render(); }
+      break;
+    }
+    case 'rate-val': break;
+    case 'rate-date': break;
+  }
+});
+document.addEventListener('change', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const t = curTrip(); if (!t) return;
+  if (el.dataset.act === 'rate-val') {
+    const r = t.exchangeRates.find(x => x.code === el.dataset.code);
+    if (r) { r.rate = Number(el.value) || r.rate; save(); render(); }
+  }
+  if (el.dataset.act === 'rate-date') {
+    const r = t.exchangeRates.find(x => x.code === el.dataset.code);
+    if (r) { r.baseDate = el.value; save(); }
+  }
+});
+$('#fileInput').addEventListener('change', (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const data = JSON.parse(String(rd.result));
+      if (!data || typeof data !== 'object' || (!Array.isArray(data.trips) && !Array.isArray(data.places))) throw new Error('형식 불일치');
+      importSheet(data);
+    } catch (e) { toast('이 파일은 여행 아카이브 백업이 아니에요'); }
+  };
+  rd.readAsText(f);
+  ev.target.value = '';
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+render();
+</script>
+</body>
+</html>
